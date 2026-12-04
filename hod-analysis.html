@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>HOD Analysis - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; padding:20px 24px; overflow:auto; }
+
+.class-tabs-wrap { margin-bottom:16px; }
+.class-tabs-label { font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.6px; font-weight:600; margin-bottom:8px; }
+.class-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.class-tab {
+  padding:8px 18px; border:1.5px solid #e5e7eb; border-radius:10px;
+  background:white; cursor:pointer; font-size:13px; font-weight:600;
+  font-family:'Poppins',sans-serif; color:#6b7280; transition:all 0.18s;
+  white-space:nowrap;
+}
+.class-tab:hover { border-color:#1b3a4b; color:#1b3a4b; }
+.class-tab.active { background:#1b3a4b; color:white; border-color:#1b3a4b; }
+.class-tab.all-tab { background:#f8fafc; color:#475569; border-color:#e2e8f0; }
+.class-tab.all-tab.active { background:#1b3a4b; color:white; border-color:#1b3a4b; }
+
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.stat-card { background:white; border:1px solid #e5e7eb; padding:14px 16px; border-radius:12px; }
+.stat-card .lbl { font-size:10px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:7px; }
+.stat-card .num { font-family:'Poppins',sans-serif; font-size:24px; font-weight:600; line-height:1; }
+
+.card { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; margin-bottom:16px; }
+.card:last-child { margin-bottom:0; }
+.card-header { padding:12px 18px; border-bottom:1px solid #f3f4f6; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.card-header-left { display:flex; align-items:center; gap:8px; }
+.card-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.card-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#111827; }
+.chart-body { padding:16px 20px; }
+
+.card-toolbar { display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; }
+.search-box { display:flex; align-items:center; gap:8px; padding:10px 16px; border-right:1px solid #f3f4f6; flex:1; min-width:0; }
+.search-box svg { width:14px; height:14px; stroke:#9ca3af; flex-shrink:0; }
+.search-box input { border:none; outline:none; font-size:13px; font-family:'DM Sans',sans-serif; color:#374151; background:transparent; width:100%; min-width:0; }
+.search-box input::placeholder { color:#9ca3af; }
+
+.cal-btn { display:flex; align-items:center; gap:6px; padding:6px 12px; border:1.5px solid #e5e7eb; border-radius:20px; background:white; cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:500; color:#6b7280; transition:all 0.18s; white-space:nowrap; flex-shrink:0; }
+.cal-btn:hover { border-color:#374151; color:#374151; }
+.cal-btn.active { background:#1b3a4b; color:white; border-color:#1b3a4b; }
+.cal-btn svg { width:13px; height:13px; flex-shrink:0; }
+.cal-popup { display:none; position:absolute; top:calc(100% + 6px); right:0; background:white; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.12); z-index:200; padding:16px; min-width:280px; }
+.cal-popup.open { display:block; }
+.cal-popup-title { font-size:11px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:10px; }
+.cal-row { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+.cal-row label { font-size:12px; color:#6b7280; width:32px; flex-shrink:0; }
+.cal-row input[type=date] { flex:1; border:1.5px solid #e5e7eb; border-radius:8px; padding:6px 10px; font-size:12px; font-family:'DM Sans',sans-serif; color:#374151; outline:none; cursor:pointer; }
+.cal-row input[type=date]:focus { border-color:#1b3a4b; }
+.cal-actions { display:flex; gap:8px; margin-top:12px; }
+.cal-apply { flex:1; background:#1b3a4b; color:white; border:none; border-radius:8px; padding:7px; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.cal-apply:hover { opacity:0.88; }
+.cal-clear { background:#f3f4f6; color:#6b7280; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.cal-clear:hover { background:#e5e7eb; }
+.cal-wrap { position:relative; padding:8px 0 8px 10px; flex-shrink:0; border-right:1px solid #f3f4f6; }
+
+.filter-dropdown-wrap { position:relative; padding:8px 12px; flex-shrink:0; }
+.filter-toggle-btn { display:flex; align-items:center; gap:6px; padding:6px 12px; border:1.5px solid #e5e7eb; border-radius:20px; background:white; cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:500; color:#6b7280; transition:all 0.18s; white-space:nowrap; }
+.filter-toggle-btn:hover { border-color:#374151; color:#374151; }
+.filter-toggle-btn.open { background:#1b3a4b; color:white; border-color:#1b3a4b; }
+.filter-toggle-btn svg { width:13px; height:13px; flex-shrink:0; }
+.filter-dropdown { display:none; position:absolute; top:calc(100% + 4px); right:0; background:white; border:1px solid #e5e7eb; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.1); min-width:200px; z-index:100; padding:8px; max-height:320px; overflow-y:auto; }
+.filter-dropdown.open { display:block; }
+.dd-label { font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.6px; padding:6px 10px 4px; }
+.dd-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; cursor:pointer; font-size:13px; color:#374151; transition:0.15s; }
+.dd-item:hover { background:#f3f4f6; }
+.dd-item.active { background:#1b3a4b; color:white; }
+.dd-item.active-sort { background:#f0fdf4; color:#15803d; font-weight:600; }
+.dd-divider { height:1px; background:#f3f4f6; margin:6px 0; }
+
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; min-width:520px; }
+th { background:#f9fafb; text-align:left; padding:9px 13px; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; font-weight:500; border-bottom:1px solid #f3f4f6; white-space:nowrap; }
+td { padding:10px 13px; border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fafafa; }
+.badge { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; display:inline-block; white-space:nowrap; }
+.lc-badge { background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-left:6px; }
+
+#studentTable { width:100%; }
+.empty-msg   { text-align:center; padding:36px; color:#9ca3af; font-size:13px; display:block; width:100%; }
+.loading-msg { text-align:center; padding:36px; color:#9ca3af; font-style:italic; font-size:13px; display:block; width:100%; }
+
+.student-cards { display:none; padding:10px; flex-direction:column; gap:10px; }
+.sc-item { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.sc-item table { width:100%; border-collapse:collapse; min-width:0; }
+.sc-item table th { background:#f9fafb; text-align:left; padding:7px 12px; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; border-bottom:1px solid #f3f4f6; white-space:nowrap; width:38%; }
+.sc-item table td { padding:7px 12px; font-size:13px; color:#374151; border-bottom:1px solid #f3f4f6; font-weight:500; }
+.sc-item table tr:last-child th, .sc-item table tr:last-child td { border-bottom:none; }
+
+@media (max-width:640px) {
+  .stats { grid-template-columns:repeat(2,1fr); gap:10px; }
+  .stat-card .num { font-size:20px; }
+  .stat-card { padding:12px 14px; }
+}
+@media (max-width:600px) {
+  .table-wrap table { display:none; }
+  .student-cards { display:flex; }
+}
+@media (max-width:560px) {
+  .main { padding:14px 16px; }
+  .chart-body { padding:12px 14px; }
+}
+@media (max-width:400px) {
+  .main { padding:10px 12px; }
+  .class-tab { padding:6px 12px; font-size:12px; }
+}
+@media (max-width:600px) {
+  .cal-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    right: auto;
+    width: 90vw;
+    z-index: 999;
+  }
+}
+@media (max-width:600px) {
+  .filter-dropdown {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    right: auto;
+    width: 90vw;
+    max-height: 70vh;
+    z-index: 999;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="main">
+
+  <div class="class-tabs-wrap">
+    <div class="class-tabs-label">Select Class</div>
+    <div class="class-tabs" id="classTabs">
+      <div class="loading-msg" style="padding:8px 0;">Loading classes...</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="lbl">Total Requests</div><div class="num" id="statTotal" style="color:#22c55e;">-</div></div>
+    <div class="stat-card"><div class="lbl">Approved</div><div class="num" id="statApproved" style="color:#10b981;">-</div></div>
+    <div class="stat-card"><div class="lbl">Rejected</div><div class="num" id="statRejected" style="color:#ef4444;">-</div></div>
+    <div class="stat-card"><div class="lbl">LC Students</div><div class="num" id="statLC" style="color:#7c3aed;">-</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-dot" style="background:#6366f1;"></div>
+        <span class="card-title" id="chartTitle">Requests by Reason</span>
+      </div>
+    </div>
+    <div class="chart-body" style="min-height:280px;">
+      <canvas id="reasonChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="overflow:visible;">
+    <div class="card-header" style="padding:0;">
+      <div class="card-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke="#9ca3af"/></svg>
+          <input type="text" id="searchInput" placeholder="Search by name or roll no..." oninput="renderTable()">
+        </div>
+          <div class="cal-wrap" id="calWrap">
+            <button class="cal-btn" id="calBtn" onclick="toggleCalendar(event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span id="calBtnLabel">Date Range</span>
+            </button>
+            <div class="cal-popup" id="calPopup">
+              <div class="cal-popup-title">Filter by Date Range</div>
+              <div class="cal-row">
+                <label>From</label>
+                <input type="date" id="dateFrom">
+              </div>
+              <div class="cal-row">
+                <label>To</label>
+                <input type="date" id="dateTo">
+              </div>
+              <div class="cal-actions">
+                <button class="cal-clear" onclick="clearDates()">Clear</button>
+                <button class="cal-apply" onclick="applyDates()">Apply</button>
+              </div>
+            </div>
+          </div>
+        <div class="filter-dropdown-wrap">
+          <button class="filter-toggle-btn" id="filterToggleBtn" onclick="toggleDropdown(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filter
+          </button>
+          <div class="filter-dropdown" id="filterDropdown">
+            <div class="dd-label">Filter by Status</div>
+            <div class="dd-item active" id="dd-all"     onclick="setFilter('all',this)">All Students</div>
+            <div class="dd-item"        id="dd-lc"      onclick="setFilter('lc',this)">LC Listed</div>
+            <div class="dd-item"        id="dd-warning" onclick="setFilter('warning',this)">Warning</div>
+            <div class="dd-divider"></div>
+            <div class="dd-label">Filter by Class</div>
+            <div id="ddClassItems"></div>
+            <div class="dd-divider"></div>
+            <div class="dd-label">Sort by Count</div>
+            <div class="dd-item active-sort" id="dd-desc" onclick="setSort('desc',this)">High to Low</div>
+            <div class="dd-item"             id="dd-asc"  onclick="setSort('asc',this)">Low to High</div>
+            <div class="dd-divider"></div>
+            <div class="dd-label">Sort by Name</div>
+            <div class="dd-item" id="dd-name-asc"  onclick="setSort('name-asc',this)">A → Z</div>
+            <div class="dd-item" id="dd-name-desc" onclick="setSort('name-desc',this)">Z → A</div>
+            <div class="dd-divider"></div>
+            <div class="dd-label">Sort by Date</div>
+            <div class="dd-item" id="dd-date-desc" onclick="setSort('date-desc',this)">Latest First</div>
+            <div class="dd-item" id="dd-date-asc"  onclick="setSort('date-asc',this)">Oldest First</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div id="studentTable"><div class="loading-msg">Loading...</div></div>
+    </div>
+    <div class="student-cards" id="studentCards"></div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+let allDeptStudents  = [];   
+let allDeptRequests  = [];  
+let currentClassFilter = "all"; 
+let currentFilter    = "all";
+let currentSort      = "desc";
+let reasonChartInstance = null;
+let classMentorMap   = {};   
+
+function toggleDropdown(e) {
+  e.stopPropagation();
+  // close calendar ← add these 2 lines
+  document.getElementById("calBtn").classList.remove("active");
+  document.getElementById("calPopup").classList.remove("open");
+  document.getElementById("filterToggleBtn").classList.toggle("open");
+  document.getElementById("filterDropdown").classList.toggle("open");
+}
+document.addEventListener("click", e => {
+  const wrap = document.querySelector(".filter-dropdown-wrap");
+  if (wrap && !wrap.contains(e.target)) closeDropdown();
+});
+function closeDropdown() {
+  document.getElementById("filterToggleBtn").classList.remove("open");
+  document.getElementById("filterDropdown").classList.remove("open");
+}
+
+function setDateConstraints() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const maxDate = tomorrow.toISOString().split("T")[0];
+  document.getElementById("dateFrom").max = maxDate;
+  document.getElementById("dateTo").max   = maxDate;
+  document.getElementById("dateFrom").min = "";
+  document.getElementById("dateTo").min   = "";
+}
+
+function toggleCalendar(e) {
+  e.stopPropagation();
+  setDateConstraints();
+  closeDropdown(); // ← add this line
+  document.getElementById("calBtn").classList.toggle("active");
+  document.getElementById("calPopup").classList.toggle("open");
+}
+document.addEventListener("click", function(e) {
+  const wrap = document.getElementById("calWrap");
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById("calBtn").classList.remove("active");
+    document.getElementById("calPopup").classList.remove("open");
+  }
+});
+function applyDates() {
+  setDateConstraints();
+  const from = document.getElementById("dateFrom").value;
+  const to   = document.getElementById("dateTo").value;
+  const btn  = document.getElementById("calBtnLabel");
+  if (from || to) {
+    btn.textContent = (from || "…") + " – " + (to || "…");
+    document.getElementById("calBtn").classList.add("active");
+  } else {
+    btn.textContent = "Date Range";
+    document.getElementById("calBtn").classList.remove("active");
+  }
+  document.getElementById("calPopup").classList.remove("open");
+  renderTable();
+}
+function clearDates() {
+  document.getElementById("dateFrom").value = "";
+  document.getElementById("dateTo").value   = "";
+  document.getElementById("calBtnLabel").textContent = "Date Range";
+  document.getElementById("calBtn").classList.remove("active");
+  document.getElementById("calPopup").classList.remove("open");
+  renderTable();
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  ["dd-all","dd-lc","dd-warning"].forEach(id => document.getElementById(id).classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("filterToggleBtn").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M4 6h16M7 12h10M10 18h4"/></svg> ${el.innerText.trim()}`;
+  closeDropdown(); renderTable();
+}
+function setSort(s, el) {
+  currentSort = s;
+  ["dd-desc","dd-asc","dd-name-asc","dd-name-desc","dd-date-desc","dd-date-asc"].forEach(id => document.getElementById(id) && document.getElementById(id).classList.remove("active-sort"));
+  el.classList.add("active-sort");
+  closeDropdown(); renderTable();
+}
+function setClassFilterDD(cls, el) {
+  currentFilter = "all"; 
+  ["dd-all","dd-lc","dd-warning"].forEach(id => document.getElementById(id).classList.remove("active"));
+  document.getElementById("dd-all").classList.add("active");
+  document.querySelectorAll("#ddClassItems .dd-item").forEach(el => el.classList.remove("active"));
+  el.classList.add("active");
+  selectClassTab(cls);
+  closeDropdown();
+}
+
+function selectClassTab(cls) {
+  currentClassFilter = cls;
+  document.querySelectorAll(".class-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.cls === cls);
+  });
+  updateStatsAndChart();
+  renderTable();
+}
+
+function updateStatsAndChart() {
+  const reqs = currentClassFilter === "all"
+    ? allDeptRequests
+    : allDeptRequests.filter(r => {
+        const s = allDeptStudents.find(st => st.email === r.email);
+        return s && s.class === currentClassFilter;
+      });
+
+  document.getElementById("statTotal").innerText    = reqs.length;
+  document.getElementById("statApproved").innerText = reqs.filter(r => r.status==="approved").length;
+  document.getElementById("statRejected").innerText = reqs.filter(r => r.status==="rejected").length;
+
+  const relevantStudents = currentClassFilter === "all"
+    ? allDeptStudents
+    : allDeptStudents.filter(s => s.class === currentClassFilter);
+  document.getElementById("statLC").innerText = relevantStudents.filter(s => s.isLC).length;
+
+  document.getElementById("chartTitle").textContent = currentClassFilter === "all"
+    ? "Requests by Reason — All Classes"
+    : `Requests by Reason — ${currentClassFilter}`;
+
+  const reasons = {};
+  reqs.forEach(r => { if (r.reason) reasons[r.reason] = (reasons[r.reason]||0) + 1; });
+
+  if (reasonChartInstance) reasonChartInstance.destroy();
+  const ctx = document.getElementById("reasonChart").getContext("2d");
+  reasonChartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: Object.keys(reasons).length ? Object.keys(reasons) : ["No Data"],
+      datasets: [{
+        label: "Requests",
+        data: Object.keys(reasons).length ? Object.values(reasons) : [0],
+        backgroundColor: ["#22c55e","#6366f1","#10b981","#3b82f6","#f59e0b","#ef4444"],
+        borderRadius: 8, borderSkipped: false, maxBarThickness: 64
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.y} requests` }}},
+      scales: {
+        x: { grid:{display:false}, ticks:{ font:{family:"'DM Sans',sans-serif",size:13}, color:"#6b7280", maxRotation:0 }},
+        y: { beginAtZero:true, grid:{color:"#f3f4f6"}, ticks:{ stepSize:1, font:{family:"'DM Sans',sans-serif",size:12}, color:"#9ca3af" }}
+      }
+    }
+  });
+}
+
+function getReduction(count) { return count > 3 ? ((count-3)*0.25).toFixed(2)+"%" : "—"; }
+
+function renderTable() {
+  const body  = document.getElementById("studentTable");
+  const cards = document.getElementById("studentCards");
+
+  let rows = currentClassFilter === "all"
+    ? [...allDeptStudents]
+    : allDeptStudents.filter(s => s.class === currentClassFilter);
+
+  const dateFrom = document.getElementById("dateFrom").value;
+  const dateTo   = document.getElementById("dateTo").value;
+  if (dateFrom || dateTo) {
+    const activeEmails = new Set();
+    allDeptRequests.forEach(r => {
+      if (!r.email || !r.date) return;
+      const d = r.date.toString().substring(0,10);
+      if (dateFrom && d < dateFrom) return;
+      if (dateTo   && d > dateTo)   return;
+      activeEmails.add(r.email);
+    });
+    rows = rows.filter(s => activeEmails.has(s.email));
+  }
+
+  const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+  if (q) rows = rows.filter(s => s.name.toLowerCase().includes(q) || (s.roll_no||"").toLowerCase().includes(q));
+  if (currentFilter === "lc")      rows = rows.filter(s => s.isLC);
+  if (currentFilter === "warning") rows = rows.filter(s => !s.isLC && s.count >= 1);
+  if      (currentSort === "desc")      rows.sort((a,b) => b.count - a.count);
+  else if (currentSort === "asc")       rows.sort((a,b) => a.count - b.count);
+  else if (currentSort === "name-asc")  rows.sort((a,b) => a.name.localeCompare(b.name));
+  else if (currentSort === "name-desc") rows.sort((a,b) => b.name.localeCompare(a.name));
+  else if (currentSort === "date-desc") rows.sort((a,b) => (b.lastDate||"").localeCompare(a.lastDate||""));
+  else if (currentSort === "date-asc")  rows.sort((a,b) => (a.lastDate||"").localeCompare(b.lastDate||""));
+
+  if (!rows.length) {
+    body.innerHTML  = '<div class="empty-msg">No students found</div>';
+    cards.innerHTML = '';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Name</th><th>Roll No</th><th>Class</th><th>Last Late Date</th><th>Late Count</th><th>Att. Reduction</th><th>Status</th><th>History</th>
+  </tr></thead><tbody>`;
+  rows.forEach(s => {
+    const red = s.reduction > 0 ? `<span style="color:#ef4444;font-weight:600;">${s.reduction.toFixed(2)}%</span>` : `<span style="color:#9ca3af;">—</span>`;
+    const stat = s.isLC
+      ? `<span class="badge" style="background:#fee2e2;color:#991b1b;">LC Listed</span>`
+      : s.count >= 1
+      ? `<span class="badge" style="background:#fef3c7;color:#92400e;">Warning</span>`
+      : `<span style="color:#9ca3af;font-size:12px;">—</span>`;
+    const histUrl = `mentor-student-history.html?email=${encodeURIComponent(s.email)}&name=${encodeURIComponent(s.name)}&roll=${encodeURIComponent(s.roll_no||"")}`;
+    html += `<tr>
+      <td><span style="font-weight:600;">${s.name}</span>${s.isLC?'<span class="lc-badge">LC</span>':''}</td>
+      <td>${s.roll_no||"—"}</td>
+      <td><span style="font-size:12px;color:#6b7280;">${s.class||"—"}</span></td>
+      <td style="font-size:12px;color:#6b7280;">${s.lastDate||"—"}</td>
+      <td style="font-family:'Poppins',sans-serif;font-weight:600;color:${s.count>=3?"#ef4444":"#374151"};">${s.count}</td>
+      <td>${red}</td>
+      <td>${stat}</td>
+      <td><a href="${histUrl}" style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        View History
+      </a></td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  body.innerHTML = html;
+
+  cards.innerHTML = rows.map(s => {
+    const lcColor = s.count >= 3 ? "#ef4444" : "#374151";
+    const redVal  = s.reduction > 0 ? `<span style="color:#ef4444;font-weight:700;">${s.reduction.toFixed(2)}%</span>` : `<span style="color:#9ca3af;">—</span>`;
+    const statBadge = s.isLC
+      ? `<span class="badge" style="background:#fee2e2;color:#991b1b;">LC Listed</span>`
+      : s.count >= 1
+      ? `<span class="badge" style="background:#fef3c7;color:#92400e;">Warning</span>`
+      : `<span style="color:#9ca3af;font-size:12px;">—</span>`;
+    const histUrl = `mentor-student-history.html?email=${encodeURIComponent(s.email)}&name=${encodeURIComponent(s.name)}&roll=${encodeURIComponent(s.roll_no||"")}`;
+    return `<div class="sc-item"><table>
+      <tr><th>Name</th><td><span style="font-weight:600;">${s.name}</span>${s.isLC?'<span class="lc-badge">LC</span>':''}</td></tr>
+      <tr><th>Roll No</th><td>${s.roll_no||"—"}</td></tr>
+      <tr><th>Class</th><td><span style="color:#6b7280;">${s.class||"—"}</span></td></tr>
+      <tr><th>Last Late Date</th><td style="color:#6b7280;font-size:12px;">${s.lastDate||"—"}</td></tr>
+      <tr><th>Late Count</th><td><span style="font-weight:700;color:${lcColor};">${s.count}</span></td></tr>
+      <tr><th>Att. Reduction</th><td>${redVal}</td></tr>
+      <tr><th>Status</th><td>${statBadge}</td></tr>
+      <tr><th>History</th><td><a href="${histUrl}" style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View History
+      </a></td></tr>
+    </table></div>`;
+  }).join("");
+}
+
+async function onAuthReady(user, userData) {
+  window.currentUserData = userData;
+  const hodDept = (userData.dept || "").toLowerCase();
+
+  const mentorSnap = await db.collection("users").where("role","==","mentor").get();
+  const mentors = mentorSnap.docs.map(d => d.data()).filter(m => (m.dept||"").toLowerCase() === hodDept);
+  const classes = [...new Set(mentors.map(m => m.class).filter(Boolean))].sort();
+  mentors.forEach(m => { if (m.class) classMentorMap[m.class] = m.name; });
+
+  const tabsEl = document.getElementById("classTabs");
+  tabsEl.innerHTML = `<div class="class-tab all-tab active" data-cls="all" onclick="selectClassTab('all')">All Classes</div>` +
+    classes.map(c => `<div class="class-tab" data-cls="${c}" onclick="selectClassTab('${c.replace(/'/g,"\\'")}')">
+      <div>${c}</div>
+      ${classMentorMap[c] ? `<div style="font-size:10px;color:#9ca3af;font-weight:400;margin-top:1px;">${classMentorMap[c]}</div>` : ""}
+    </div>`).join("");
+
+  const ddClasses = document.getElementById("ddClassItems");
+  ddClasses.innerHTML = `<div class="dd-item active" id="dd-cls-all" onclick="setClassFilterDD('all',this)">All Classes</div>` +
+    classes.map(c => `<div class="dd-item" id="dd-cls-${c.replace(/[^a-z0-9]/gi,'_')}" onclick="setClassFilterDD('${c.replace(/'/g,"\\'")}',this)">${c}</div>`).join("");
+
+  const studentSnap = await db.collection("users").where("role","==","student").get();
+  const students = studentSnap.docs.map(d => d.data()).filter(s => (s.dept||"").toLowerCase() === hodDept);
+  const studentEmails = new Set(students.map(s => s.email));
+
+  const reqSnap = await db.collection("late_requests").get();
+  allDeptRequests = reqSnap.docs.map(d => d.data()).filter(r => studentEmails.has(r.email));
+
+  const lastDateMap = {};
+  const emailReqMap = {};
+  allDeptRequests.forEach(r => {
+    if (!r.email) return;
+    if (r.date) {
+      const d = r.date.toString().substring(0,10);
+      if (!lastDateMap[r.email] || d > lastDateMap[r.email]) lastDateMap[r.email] = d;
+    }
+    if (!emailReqMap[r.email]) emailReqMap[r.email] = [];
+    emailReqMap[r.email].push(r);
+  });
+
+  function computeStudentStats(reqs) {
+    if (!reqs || !reqs.length) return { lc: 0, reduction: 0 };
+    const sorted = [...reqs].sort((a,b) => {
+      const ta = a.timestamp ? (a.timestamp.toDate ? a.timestamp.toDate() : new Date(a.timestamp)) : new Date(0);
+      const tb = b.timestamp ? (b.timestamp.toDate ? b.timestamp.toDate() : new Date(b.timestamp)) : new Date(0);
+      return ta - tb;
+    });
+    let rc = 0;
+    sorted.forEach(r => {
+      const isBus = r.reason && r.reason.toLowerCase() === "bus late";
+      const isFaculty = r.reason === "Faculty Permission LC";
+      let penalty;
+      if (isBus || isFaculty) penalty = r.status === "rejected";
+      else penalty = r.penalty_removed !== true;
+      if (penalty) rc++;
+    });
+    const rs = Math.max(rc - 3, 0);
+    return { lc: rc, reduction: rs * 0.25 };
+  }
+
+  allDeptStudents = students.map(s => {
+    const stats = computeStudentStats(emailReqMap[s.email]);
+    return { name:s.name, roll_no:s.roll_no||"", email:s.email, class:s.class||"", count: stats.lc, isLC: stats.lc > 3, lastDate: lastDateMap[s.email]||"", reduction: stats.reduction };
+  });
+
+  updateStatsAndChart();
+  renderTable();
+}
+
+function logout() {
+  try { window.parent.logout(); } catch(e) {}
+  auth.signOut().then(() => { window.currentUserData = null; window.location.href = "login.html"; });
+}
+
+requireAuth("hod");
+</script>
+</body>
+</html>

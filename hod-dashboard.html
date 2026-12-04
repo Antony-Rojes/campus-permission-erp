@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>HOD Dashboard - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; padding:20px 24px; overflow:auto; }
+
+.card { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; margin-bottom:16px; }
+.card:last-child { margin-bottom:0; }
+.card-header { padding:12px 18px; border-bottom:1px solid #f3f4f6; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.card-header-left { display:flex; align-items:center; gap:8px; }
+.card-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.card-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#111827; }
+.card-date { font-size:11px; color:#9ca3af; }
+
+.dept-rows { padding:4px 0; }
+.dept-row {
+  display:flex; align-items:center;
+  padding:11px 18px; border-bottom:1px solid #f9fafb;
+}
+.dept-row:last-child { border-bottom:none; }
+.dept-lbl { font-size:11px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; font-weight:600; width:140px; flex-shrink:0; }
+.dept-val { font-size:13px; color:#111827; font-weight:600; font-family:'Poppins',sans-serif; }
+.dept-val.muted { color:#6b7280; font-weight:500; font-family:'DM Sans',sans-serif; }
+
+.session-chips { display:flex; gap:6px; flex-wrap:wrap; }
+.session-chip {
+  display:inline-flex; align-items:center; gap:5px;
+  background:#f0fdf4; border:1px solid #bbf7d0;
+  border-radius:8px; padding:4px 10px;
+  font-size:11.5px; color:#15803d; font-weight:600;
+  font-family:'Poppins',sans-serif;
+}
+.session-chip svg { width:10px; height:10px; stroke:#16a34a; flex-shrink:0; }
+
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+#todayBody { width:100%; }
+table { width:100%; border-collapse:collapse; min-width:520px; }
+th { background:#f9fafb; text-align:left; padding:9px 13px; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; font-weight:500; border-bottom:1px solid #f3f4f6; white-space:nowrap; }
+td { padding:10px 13px; border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fafafa; }
+
+.badge { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; display:inline-block; white-space:nowrap; }
+.badge-pending  { background:#fef3c7; color:#92400e; }
+.badge-accepted { background:#d1fae5; color:#065f46; }
+.badge-rejected { background:#fee2e2; color:#991b1b; }
+
+.empty-msg   { text-align:center; padding:36px; color:#9ca3af; font-size:13px; display:block; width:100%; }
+.loading-msg { text-align:center; padding:36px; color:#9ca3af; font-style:italic; font-size:13px; display:block; width:100%; }
+
+.today-cards { display:none; flex-direction:column; gap:10px; padding:12px; }
+.tc { background:white; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; }
+.tc table { width:100%; border-collapse:collapse; min-width:0; }
+.tc table th { background:#f9fafb; text-align:left; padding:6px 11px; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; border-bottom:1px solid #f3f4f6; white-space:nowrap; width:35%; }
+.tc table td { padding:6px 11px; font-size:12px; color:#374151; border-bottom:1px solid #f3f4f6; font-weight:500; }
+.tc table tr:last-child th, .tc table tr:last-child td { border-bottom:none; }
+
+@media (max-width:560px) {
+  .main { padding:14px 16px; }
+  .dept-lbl { width:110px; }
+}
+@media (max-width:600px) {
+  .table-wrap table { display:none; }
+  .today-cards { display:flex; }
+}
+@media (max-width:400px) {
+  .main { padding:10px 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="main">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-dot" style="background:#f59e0b;"></div>
+        <span class="card-title">Department Overview</span>
+      </div>
+    </div>
+    <div class="dept-rows">
+      <div class="dept-row">
+        <span class="dept-lbl">HOD</span>
+        <span class="dept-val" id="infoName">—</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-lbl">Department</span>
+        <span class="dept-val muted" id="infoDept">—</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-lbl">Sessions</span>
+        <div class="session-chips" id="sessionChips">
+          <span style="color:#9ca3af;font-size:13px;">—</span>
+        </div>
+      </div>
+      <div class="dept-row">
+        <span class="dept-lbl">Total Students</span>
+        <span class="dept-val" id="infoStudents" style="color:#22c55e;">—</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-lbl">Today Late</span>
+        <span class="dept-val" id="infoTodayLate" style="color:#f59e0b;">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-dot" style="background:#22c55e;"></div>
+        <span class="card-title">Today's Late Comers</span>
+      </div>
+      <span class="card-date" id="todayDate"></span>
+    </div>
+    <div class="table-wrap">
+      <div id="todayBody"><div class="loading-msg">Loading...</div></div>
+    </div>
+    <div class="today-cards" id="todayCards"></div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+function logout() {
+  try { window.parent.logout(); } catch(e) {}
+  auth.signOut().then(() => { window.currentUserData = null; window.location.href = "login.html"; });
+}
+
+function todayString() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+
+function statusBadge(status) {
+  if (status === "approved") return '<span class="badge badge-accepted">Accepted</span>';
+  if (status === "rejected") return '<span class="badge badge-rejected">Rejected</span>';
+  return '<span class="badge badge-pending">Pending</span>';
+}
+
+async function onAuthReady(user, userData) {
+  window.currentUserData = userData;
+  const hodDept = (userData.dept || "").toLowerCase();
+
+  document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+  document.getElementById("infoName").textContent  = userData.name || "—";
+  document.getElementById("infoDept").textContent  = userData.dept || "—";
+
+  const mentorSnap = await db.collection("users").where("role","==","mentor").get();
+  const mentors = mentorSnap.docs.map(d => d.data()).filter(m => (m.dept||"").toLowerCase() === hodDept);
+  const classes = [...new Set(mentors.map(m => m.class).filter(Boolean))].sort();
+
+  const chipsEl = document.getElementById("sessionChips");
+  if (classes.length) {
+    chipsEl.innerHTML = classes.map(c => `
+      <span class="session-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        ${c}
+      </span>`).join("");
+  } else {
+    chipsEl.innerHTML = `<span style="color:#9ca3af;font-size:13px;">No sessions</span>`;
+  }
+
+  const studentSnap = await db.collection("users").where("role","==","student").get();
+  const students = studentSnap.docs.map(d => d.data()).filter(s => (s.dept||"").toLowerCase() === hodDept);
+  const studentEmails = new Set(students.map(s => s.email));
+  document.getElementById("infoStudents").textContent = students.length;
+
+  const today = todayString();
+  const reqSnap = await db.collection("late_requests").get();
+  const todayReqs = reqSnap.docs.map(d => d.data())
+    .filter(r => r.date && r.date.toString().substring(0,10) === today && studentEmails.has(r.email));
+
+  document.getElementById("infoTodayLate").textContent = todayReqs.length;
+
+  const studentMap = {};
+  students.forEach(s => { studentMap[s.email] = s; });
+
+  const body  = document.getElementById("todayBody");
+  const cards = document.getElementById("todayCards");
+
+  if (!todayReqs.length) {
+    body.innerHTML  = '<div class="empty-msg">No late requests today</div>';
+    cards.innerHTML = '';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Student</th><th>Roll No</th><th>Class</th><th>Arrival</th><th>Reason</th><th>Status</th>
+  </tr></thead><tbody>`;
+  todayReqs.forEach(r => {
+    const s = studentMap[r.email] || {};
+    html += `<tr>
+      <td><span style="font-weight:600;">${r.name||"—"}</span></td>
+      <td>${r.roll_no||s.roll_no||"—"}</td>
+      <td><span style="font-size:12px;color:#6b7280;">${s.class||"—"}</span></td>
+      <td>${r.arrival_time||"—"}</td>
+      <td>${r.reason||"—"}</td>
+      <td>${statusBadge(r.status)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  body.innerHTML = html;
+
+  cards.innerHTML = todayReqs.map(r => {
+    const s = studentMap[r.email] || {};
+    return `<div class="tc"><table>
+      <tr><th>Student</th><td><span style="font-weight:600;">${r.name||"—"}</span></td></tr>
+      <tr><th>Roll No</th><td>${r.roll_no||s.roll_no||"—"}</td></tr>
+      <tr><th>Class</th><td>${s.class||"—"}</td></tr>
+      <tr><th>Arrival</th><td>${r.arrival_time||"—"}</td></tr>
+      <tr><th>Reason</th><td>${r.reason||"—"}</td></tr>
+      <tr><th>Status</th><td>${statusBadge(r.status)}</td></tr>
+    </table></div>`;
+  }).join("");
+}
+
+requireAuth("hod");
+</script>
+</body>
+</html>

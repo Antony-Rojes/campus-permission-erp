@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Instructions - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; overflow-y:auto; padding:20px 24px; }
+.inner { max-width:860px; margin:0 auto; width:100%; }
+
+.page-title { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.page-title-icon { width:40px; height:40px; background:#1b3a4b; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.page-title-icon svg { width:20px; height:20px; stroke:#4ade80; }
+.page-title h1 { font-family:'Poppins',sans-serif; font-size:18px; font-weight:700; color:#111827; }
+.page-title p  { font-size:12px; color:#9ca3af; margin-top:2px; }
+
+.section { margin-bottom:20px; }
+.section-header {
+  display:flex; align-items:center; gap:10px;
+  background:#1b3a4b; border-radius:12px 12px 0 0;
+  padding:13px 18px;
+}
+.section-header svg { width:16px; height:16px; stroke:#4ade80; flex-shrink:0; }
+.section-header h2 { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:white; }
+.section-body { background:white; border:1px solid #e5e7eb; border-top:none; border-radius:0 0 12px 12px; padding:18px 20px; }
+
+.overview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.ov-card { background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:14px 16px; }
+.ov-card-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:9px; }
+.ov-card-icon svg { width:15px; height:15px; }
+.ov-card h3 { font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#111827; margin-bottom:4px; }
+.ov-card p  { font-size:11.5px; color:#6b7280; line-height:1.5; }
+
+.role-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.role-card { border-radius:10px; padding:14px 16px; border:1px solid; }
+.role-card.student { background:#f0fdf4; border-color:#86efac; }
+.role-card.mentor  { background:#eff6ff; border-color:#93c5fd; }
+.role-card.hod     { background:#fefce8; border-color:#fde047; }
+.role-card-label { display:flex; align-items:center; gap:7px; margin-bottom:10px; }
+.role-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.role-card-label span { font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; }
+.role-card.student .role-card-label span { color:#15803d; }
+.role-card.mentor  .role-card-label span { color:#1d4ed8; }
+.role-card.hod     .role-card-label span { color:#854d0e; }
+.role-feature { display:flex; align-items:flex-start; gap:6px; margin-bottom:6px; font-size:12px; color:#374151; line-height:1.4; }
+.role-feature:last-child { margin-bottom:0; }
+.role-feature::before { content:"•"; font-size:14px; line-height:1.1; flex-shrink:0; }
+.role-card.student .role-feature::before { color:#22c55e; }
+.role-card.mentor  .role-feature::before { color:#3b82f6; }
+.role-card.hod     .role-feature::before { color:#eab308; }
+
+.tl-list { display:flex; flex-direction:column; gap:0; }
+.tl-item { display:flex; gap:14px; }
+.tl-line { display:flex; flex-direction:column; align-items:center; }
+.tl-dot  { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tl-dot svg { width:16px; height:16px; }
+.tl-connector { width:2px; flex:1; min-height:16px; }
+.tl-item:last-child .tl-connector { display:none; }
+.tl-body { padding:4px 0 20px; flex:1; }
+.tl-item:last-child .tl-body { padding-bottom:0; }
+.tl-time { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; }
+.tl-desc { font-size:13px; color:#374151; line-height:1.5; }
+.tl-sub  { font-size:11.5px; color:#9ca3af; margin-top:3px; line-height:1.4; }
+
+.scenario-tabs { display:flex; gap:8px; margin-bottom:16px; }
+.scenario-tab {
+  flex:1; padding:10px 14px; border-radius:9px; border:1.5px solid #e5e7eb;
+  background:#f9fafb; cursor:pointer; font-family:'Poppins',sans-serif;
+  font-size:12px; font-weight:600; color:#6b7280; text-align:center;
+  transition:all 0.18s ease;
+}
+.scenario-tab.active {
+  background:#1b3a4b; border-color:#1b3a4b; color:white;
+}
+.scenario-tab:hover:not(.active) { border-color:#1b3a4b; color:#1b3a4b; background:white; }
+.scenario-panel { display:none; }
+.scenario-panel.active { display:block; }
+
+.flex-steps { display:flex; flex-direction:column; gap:10px; }
+.flex-step { display:flex; gap:12px; align-items:flex-start; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:13px 15px; }
+.flex-step-num { width:26px; height:26px; border-radius:50%; background:#1b3a4b; color:white; font-family:'Poppins',sans-serif; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.flex-step-title { font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#111827; margin-bottom:3px; }
+.flex-step-desc { font-size:12px; color:#6b7280; line-height:1.45; }
+.flex-step-outcome { display:flex; gap:8px; margin-top:7px; }
+.flex-outcome-badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; }
+.flex-outcome-badge.approved { background:#d1fae5; color:#065f46; }
+.flex-outcome-badge.rejected { background:#fee2e2; color:#991b1b; }
+
+.flex-info-box { background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:13px 16px; margin-bottom:14px; display:flex; gap:10px; align-items:flex-start; }
+.flex-info-box svg { width:16px; height:16px; stroke:#3b82f6; flex-shrink:0; margin-top:1px; }
+.flex-info-box p { font-size:12.5px; color:#1d4ed8; line-height:1.5; }
+.flex-info-box strong { font-weight:700; }
+
+.reason-list { display:flex; flex-direction:column; gap:8px; }
+.reason-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; border-radius:9px; gap:12px;
+  border:1px solid;
+}
+.reason-left { display:flex; align-items:center; gap:9px; flex:1; min-width:0; }
+.reason-dot  { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.reason-name { font-size:13px; font-weight:500; color:#111827; }
+.reason-note { font-size:11.5px; color:#6b7280; margin-top:1px; }
+.reason-tag  { font-size:11px; font-weight:700; padding:4px 11px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+.reason-row.safe    { background:#f0fdf4; border-color:#86efac; }
+.reason-row.faculty { background:#eff6ff; border-color:#93c5fd; }
+.reason-row.penalty { background:#fff7ed; border-color:#fdba74; }
+.reason-row.neutral { background:#f9fafb; border-color:#e5e7eb; }
+.tag-safe    { background:#d1fae5; color:#065f46; }
+.tag-faculty { background:#dbeafe; color:#1d4ed8; }
+.tag-penalty { background:#fef3c7; color:#92400e; }
+.tag-neutral { background:#f3f4f6; color:#374151; }
+
+.status-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.status-card { border-radius:9px; padding:13px 15px; border:1px solid; text-align:center; }
+.status-card.pending  { background:#fefce8; border-color:#fde68a; }
+.status-card.accepted { background:#f0fdf4; border-color:#86efac; }
+.status-card.rejected { background:#fef2f2; border-color:#fecaca; }
+.status-badge { display:inline-block; padding:4px 14px; border-radius:20px; font-size:12px; font-weight:700; margin-bottom:7px; }
+.badge-pending  { background:#fef3c7; color:#92400e; }
+.badge-accepted { background:#d1fae5; color:#065f46; }
+.badge-rejected { background:#fee2e2; color:#991b1b; }
+.status-card h4 { font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#111827; margin-bottom:3px; }
+.status-card p  { font-size:11.5px; color:#6b7280; line-height:1.4; }
+
+.lc-rules { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lc-rule-card { background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:14px 16px; }
+.lc-rule-card h4 { font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#111827; margin-bottom:8px; display:flex; align-items:center; gap:7px; }
+.lc-rule-card h4 svg { width:14px; height:14px; flex-shrink:0; }
+.lc-rule-item { display:flex; gap:8px; margin-bottom:6px; font-size:12px; color:#374151; line-height:1.4; }
+.lc-rule-item:last-child { margin-bottom:0; }
+.lc-rule-num { width:18px; height:18px; border-radius:50%; background:#1b3a4b; color:white; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; font-family:'Poppins',sans-serif; }
+
+.reduction-table { width:100%; border-collapse:collapse; }
+.reduction-table th { background:#f9fafb; padding:9px 13px; text-align:left; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; border-bottom:1px solid #f3f4f6; }
+.reduction-table td { padding:10px 13px; font-size:13px; color:#374151; border-bottom:1px solid #f9fafb; }
+.reduction-table tr:last-child td { border-bottom:none; }
+.reduction-table tr:hover td { background:#fafafa; }
+.red-val { font-weight:600; color:#ef4444; }
+.green-val { font-weight:600; color:#10b981; }
+
+.tips-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.tip-card { display:flex; gap:12px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:9px; padding:12px 14px; }
+.tip-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tip-icon svg { width:15px; height:15px; }
+.tip-card h4 { font-size:12px; font-weight:600; color:#111827; margin-bottom:3px; font-family:'Poppins',sans-serif; }
+.tip-card p  { font-size:11.5px; color:#6b7280; line-height:1.45; }
+
+.divider { height:1px; background:#f3f4f6; margin:14px 0; }
+
+@media (max-width:640px) {
+  .overview-grid { grid-template-columns:1fr; }
+  .role-grid     { grid-template-columns:1fr; }
+  .status-grid   { grid-template-columns:1fr; }
+  .lc-rules      { grid-template-columns:1fr; }
+  .tips-grid     { grid-template-columns:1fr; }
+  .scenario-tabs { flex-direction:column; }
+}
+@media (max-width:560px) {
+  .main { padding:14px 16px; }
+  .section-body { padding:14px 16px; }
+  .page-title h1 { font-size:16px; }
+}
+@media (max-width:400px) {
+  .main { padding:10px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="inner">
+
+  <div class="page-title">
+    <div class="page-title-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div>
+      <h1>System Guide & Instructions</h1>
+      <p>Everything you need to know about the Late Comer ERP system</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <h2>What is Late Comer ERP?</h2>
+    </div>
+    <div class="section-body">
+      <p style="font-size:13px;color:#374151;line-height:1.7;margin-bottom:14px;">
+        The <strong>Late Comer ERP</strong> is a digital permission management system for KPR Institute. It allows students to submit late arrival requests, mentors to review and approve/reject them, and HODs to monitor late comer trends across their department — all in one place.
+      </p>
+      <div class="overview-grid">
+        <div class="ov-card">
+          <div class="ov-card-icon" style="background:#f0fdf4;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <h3>Students</h3>
+          <p>Submit late requests, track status, view history and attendance impact.</p>
+        </div>
+        <div class="ov-card">
+          <div class="ov-card-icon" style="background:#eff6ff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <h3>Mentors</h3>
+          <p>Review pending requests, approve or reject, manage class LC list.</p>
+        </div>
+        <div class="ov-card">
+          <div class="ov-card-icon" style="background:#fefce8;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <h3>HOD</h3>
+          <p>View all classes under the department, compare late comer trends, monitor students.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <h2>Role-wise Features</h2>
+    </div>
+    <div class="section-body">
+      <div class="role-grid">
+        <div class="role-card student">
+          <div class="role-card-label"><div class="role-dot" style="background:#22c55e;"></div><span>Student</span></div>
+          <div class="role-feature">View personal dashboard with late count & attendance reduction</div>
+          <div class="role-feature">Submit new late arrival requests with reason & description</div>
+          <div class="role-feature">Track today's request status in real-time</div>
+          <div class="role-feature">View complete request history with LC count progression</div>
+          <div class="role-feature">Get notified when added to LC list</div>
+        </div>
+        <div class="role-card mentor">
+          <div class="role-card-label"><div class="role-dot" style="background:#3b82f6;"></div><span>Mentor</span></div>
+          <div class="role-feature">View all pending requests from your class students</div>
+          <div class="role-feature">Approve or reject requests with one click</div>
+          <div class="role-feature">Remove penalty for valid reasons before 9:15 AM</div>
+          <div class="role-feature">View analysis — charts, student-wise breakdown</div>
+          <div class="role-feature">Monitor LC list — students with 3+ late entries</div>
+          <div class="role-feature">View individual student's full history</div>
+        </div>
+        <div class="role-card hod">
+          <div class="role-card-label"><div class="role-dot" style="background:#eab308;"></div><span>HOD</span></div>
+          <div class="role-feature">View department-wide dashboard — sessions & total students</div>
+          <div class="role-feature">See today's late comers across all classes</div>
+          <div class="role-feature">Analysis page with class-wise comparison chart</div>
+          <div class="role-feature">Click any class to see its detailed analysis</div>
+          <div class="role-feature">Filter students by class or mentor</div>
+          <div class="role-feature">View individual student history (read-only)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <h2>Daily Submission Timeline</h2>
+    </div>
+    <div class="section-body">
+
+      <div class="scenario-tabs">
+        <div class="scenario-tab active" onclick="switchTab('late')">
+          <span>🕐 Late to College</span>
+        </div>
+        <div class="scenario-tab" onclick="switchTab('faculty')">
+          <span>🎓 Faculty Permission LC</span>
+        </div>
+      </div>
+
+      <div class="scenario-panel active" id="panel-late">
+        <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Follow this timeline every day to ensure your request is processed correctly.</p>
+        <div class="tl-list">
+
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="background:#dcfce7;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+              </div>
+              <div class="tl-connector" style="background:#e5e7eb;"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" style="color:#22c55e;">Before 8:45 AM</div>
+              <div class="tl-desc">Submit your late request</div>
+              <div class="tl-sub">Students must submit their late arrival request with the correct date, arrival time, reason, and description before 8:45 AM for it to be reviewed on time.</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="background:#fef9c3;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+              <div class="tl-connector" style="background:#e5e7eb;"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" style="color:#f59e0b;">8:45 AM – 9:00 AM</div>
+              <div class="tl-desc">Mentor reviews requests</div>
+              <div class="tl-sub">Mentors log in and review all pending requests from their students. They approve Bus Late requests and review other reasons for validity.</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="background:#ffedd5;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              </div>
+              <div class="tl-connector" style="background:#e5e7eb;"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" style="color:#f97316;">Before 9:15 AM</div>
+              <div class="tl-desc">Mentor can remove penalty</div>
+              <div class="tl-sub">For non-Bus Late reasons, the system auto-applies a penalty. Mentors can remove this penalty before 9:30 AM if they find the reason valid.</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="background:#fee2e2;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" style="color:#ef4444;">After 9:15 AM</div>
+              <div class="tl-desc">Penalty is finalised</div>
+              <div class="tl-sub">After 9:15 AM, penalties cannot be removed. The late count is updated and if the student crosses 3 entries, they are added to the LC list.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+<div class="scenario-panel" id="panel-faculty">
+  <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Students can apply for any of the 7 periods at 10 mins before the start of that period during the day.</p>
+  <div class="tl-list">
+
+    <div class="tl-item">
+      <div class="tl-line">
+        <div class="tl-dot" style="background:#dcfce7;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div class="tl-connector" style="background:#e5e7eb;"></div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-time" style="color:#22c55e;">Anytime Submission</div>
+        <div class="tl-desc">Apply for any period (1–7)</div>
+        <div class="tl-sub">Submit your request with reason & arrival time at least 10 minutes before the selected period begins.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-line">
+        <div class="tl-dot" style="background:#fef9c3;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="tl-connector" style="background:#e5e7eb;"></div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-time" style="color:#f59e0b;">Mentor Review</div>
+        <div class="tl-desc">Mentor checks the request</div>
+        <div class="tl-sub">Mentor reviews the request based on the selected period and verifies the faculty permission details provided.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-line">
+        <div class="tl-dot" style="background:#dcfce7;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M9 11l3 3L22 4"/></svg>
+        </div>
+        <div class="tl-connector" style="background:#e5e7eb;"></div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-time" style="color:#22c55e;">Approved</div>
+        <div class="tl-desc">No penalty applied</div>
+        <div class="tl-sub">Request is accepted. Late count is not affected and no attendance reduction is applied.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-line">
+        <div class="tl-dot" style="background:#fee2e2;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-time" style="color:#ef4444;">Rejected</div>
+        <div class="tl-desc">Late count increases</div>
+        <div class="tl-sub">Request is denied. A penalty is applied and your late count increments accordingly.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      <h2>Reason Guide</h2>
+    </div>
+    <div class="section-body">
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:14px;">Choose the correct reason when submitting your request. The reason determines whether a penalty applies.</p>
+      <div class="reason-list">
+        <div class="reason-row safe">
+          <div class="reason-left">
+            <div class="reason-dot" style="background:#22c55e;"></div>
+            <div>
+              <div class="reason-name">Bus Late</div>
+              <div class="reason-note">Your college bus was delayed. Mentor reviews and approves.</div>
+            </div>
+          </div>
+          <span class="reason-tag tag-safe">No penalty</span>
+        </div>
+        <div class="reason-row faculty">
+          <div class="reason-left">
+            <div class="reason-dot" style="background:#3b82f6;"></div>
+            <div>
+              <div class="reason-name">Faculty Permission LC</div>
+              <div class="reason-note">You were given permission by a faculty. Period number is required. Auto-shown as Accepted.</div>
+            </div>
+          </div>
+          <span class="reason-tag tag-faculty">Pre-approved</span>
+        </div>
+        <div class="reason-row penalty">
+          <div class="reason-left">
+            <div class="reason-dot" style="background:#f97316;"></div>
+            <div>
+              <div class="reason-name">Others</div>
+              <div class="reason-note">Any other reason. Description of minimum 20 words is mandatory.</div>
+            </div>
+          </div>
+          <span class="reason-tag tag-penalty">LC + penalty</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <h2>Request Status Guide</h2>
+    </div>
+    <div class="section-body">
+      <div class="status-grid">
+        <div class="status-card pending">
+          <div class="status-badge badge-pending">Pending</div>
+          <h4>Under Review</h4>
+          <p>Your request has been submitted and is waiting for mentor review. No action needed from you.</p>
+        </div>
+        <div class="status-card accepted">
+          <div class="status-badge badge-accepted">Accepted</div>
+          <h4>No Penalty</h4>
+          <p>Your request was approved. No penalty applied. Late count not affected for Bus Late and Faculty Permission LC.</p>
+        </div>
+        <div class="status-card rejected">
+          <div class="status-badge badge-rejected">Rejected</div>
+          <h4>Penalty Applied</h4>
+          <p>Your request was rejected. Penalty is applied and your late count increases. May affect attendance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      <h2>Late Comer (LC) Rules</h2>
+    </div>
+    <div class="section-body">
+      <div class="lc-rules">
+        <div class="lc-rule-card">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            LC List — How You Get Added
+          </h4>
+          <div class="lc-rule-item"><div class="lc-rule-num">1</div><div>Every rejected or penalised late request increments your <strong>late count</strong>.</div></div>
+          <div class="lc-rule-item"><div class="lc-rule-num">2</div><div>When your late count reaches <strong>3 or more</strong>, you are automatically added to the <strong>LC List</strong>.</div></div>
+          <div class="lc-rule-item"><div class="lc-rule-num">3</div><div>Bus Late and Faculty Permission LC requests <strong>do not</strong> add to your late count unless rejected by mentor.</div></div>
+          <div class="lc-rule-item"><div class="lc-rule-num">4</div><div>Being on the LC list means you must <strong>report to your mentor</strong>.</div></div>
+        </div>
+        <div class="lc-rule-card">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Attendance Reduction — How It Works
+          </h4>
+          <div class="lc-rule-item"><div class="lc-rule-num">1</div><div>Attendance reduction only applies when your late count <strong>exceeds 3</strong>.</div></div>
+          <div class="lc-rule-item"><div class="lc-rule-num">2</div><div>For every penalised entry <strong>beyond the 3rd</strong>, <strong>0.25%</strong> is deducted from your attendance.</div></div>
+          <div class="lc-rule-item"><div class="lc-rule-num">3</div><div>Example: 5 penalised entries = 2 entries beyond 3 = <strong>0.50%</strong> attendance reduction.</div></div>
+          <div class="lc-rule-item"><div class="lc-rule-num">4</div><div>Penalty removal by mentor <strong>before 9:15 AM</strong> cancels the reduction for that entry.</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p style="font-size:12px;font-weight:600;color:#374151;margin-bottom:10px;">Attendance Reduction Example Table</p>
+      <div style="overflow-x:auto;">
+        <table class="reduction-table">
+          <thead>
+            <tr>
+              <th>Total Penalised Entries</th>
+              <th>Entries Beyond 3</th>
+              <th>Attendance Reduction</th>
+              <th>LC List</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 – 2</td><td>0</td><td class="green-val">0%</td><td class="green-val">No</td></tr>
+            <tr><td>3</td><td>0</td><td class="green-val">0%</td><td style="color:#f59e0b;font-weight:600;">Warning</td></tr>
+            <tr><td>4</td><td>1</td><td class="red-val">0.25%</td><td class="red-val">Yes</td></tr>
+            <tr><td>5</td><td>2</td><td class="red-val">0.50%</td><td class="red-val">Yes</td></tr>
+            <tr><td>6</td><td>3</td><td class="red-val">0.75%</td><td class="red-val">Yes</td></tr>
+            <tr><td>7+</td><td>4+</td><td class="red-val">1.00%+</td><td class="red-val">Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      <h2>Tips & Best Practices</h2>
+    </div>
+    <div class="section-body">
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-icon" style="background:#f0fdf4;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+          <div>
+            <h4>Submit Early</h4>
+            <p>Always submit your request before 8:45 AM so your mentor can review it on time.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon" style="background:#eff6ff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <div>
+            <h4>Write Clear Descriptions</h4>
+            <p>Provide a clear and honest description, especially for "Others" reason (minimum 20 words).</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon" style="background:#fefce8;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          </div>
+          <div>
+            <h4>Choose the Right Reason</h4>
+            <p>Select the most accurate reason. Bus Late and Faculty Permission LC carry no automatic penalty.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon" style="background:#fef2f2;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          </div>
+          <div>
+            <h4>Avoid the LC List</h4>
+            <p>Keep your penalised late count below 3. Beyond that, your attendance gets reduced by 0.25% per entry.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon" style="background:#f5f3ff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div>
+            <h4>Check Status Daily</h4>
+            <p>Log in and check your dashboard every day to track today's request and overall late count.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon" style="background:#fff7ed;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div>
+            <h4>Report to Mentor if on LC List</h4>
+            <p>If you see the LC warning on your dashboard, report to your mentor immediately.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:16px 0 8px;color:#9ca3af;font-size:11.5px;">
+    KPR Institute of Engineering and Technology · Late Comer ERP · For queries contact your class mentor
+  </div>
+
+</div>
+</div>
+
+<script>
+function switchTab(scenario) {
+  document.querySelectorAll('.scenario-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.scenario-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + scenario).classList.add('active');
+  const tabs = document.querySelectorAll('.scenario-tab');
+  if (scenario === 'late') tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+}
+</script>
+</body>
+</html>

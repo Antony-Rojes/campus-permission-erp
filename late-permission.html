@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Late Permission - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; padding:24px; overflow-y:auto; }
+.form-wrap { max-width:100%; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+
+.page-header {
+  display:flex; align-items:center; gap:12px;
+  background:#1b3a4b; border-radius:12px; padding:16px 20px;
+}
+.page-header-icon {
+  width:38px; height:38px; border-radius:10px;
+  background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.page-header-icon svg { width:17px; height:17px; stroke:#4ade80; }
+.page-header-text h2 { font-family:'Poppins',sans-serif; font-size:14px; font-weight:700; color:white; }
+.page-header-text p  { font-size:11px; color:#94a3b8; margin-top:1px; }
+
+.section-card { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.section-label {
+  display:flex; align-items:center; gap:8px;
+  padding:11px 16px; border-bottom:1px solid #f3f4f6; background:#fafafa;
+}
+.section-label-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.section-label span { font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.7px; }
+.section-body { padding:16px; display:flex; flex-direction:column; gap:12px; }
+
+.row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.field { display:flex; flex-direction:column; gap:5px; }
+.field-lbl { font-size:10px; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; }
+.field-wrap { position:relative; }
+.field-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); pointer-events:none; }
+.field-icon svg { width:14px; height:14px; stroke:#9ca3af; }
+.field-icon.top { top:11px; transform:none; }
+
+input, select, textarea {
+  width:100%; padding:10px 12px 10px 36px;
+  border:1.5px solid #e5e7eb; border-radius:9px;
+  font-size:13px; font-family:'DM Sans',sans-serif;
+  color:#111827; background:#f9fafb;
+  transition:all 0.18s; appearance:none;
+}
+input:focus, select:focus, textarea:focus {
+  outline:none; border-color:#1b3a4b;
+  box-shadow:0 0 0 3px rgba(27,58,75,0.08); background:white;
+}
+select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 11px center;
+  padding-right:30px; background-color:#f9fafb;
+}
+textarea { padding-top:10px; padding-bottom:10px; min-height:100px; resize:vertical; line-height:1.6; }
+
+.reason-chip {
+  display:none; align-items:center; gap:6px;
+  padding:7px 11px; border-radius:8px; font-size:11.5px; font-weight:500;
+}
+.reason-chip.show { display:flex; }
+.reason-chip svg { width:12px; height:12px; flex-shrink:0; }
+.reason-chip.safe    { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+.reason-chip.faculty { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+.reason-chip.penalty { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+
+#periodGroup { display:none; }
+#periodGroup.show { display:flex; flex-direction:column; gap:5px; }
+
+.desc-footer { display:flex; justify-content:space-between; align-items:center; margin-top:3px; }
+.desc-note { font-size:11px; color:#9ca3af; display:none; }
+.desc-note.show { display:block; }
+.word-pill { font-size:11px; padding:2px 8px; border-radius:20px; background:#f3f4f6; color:#6b7280; font-weight:500; }
+.word-pill.warn { background:#fef2f2; color:#dc2626; }
+.word-pill.ok   { background:#f0fdf4; color:#16a34a; }
+
+.submit-btn {
+  width:100%; padding:13px; border:none;
+  background:#1b3a4b; color:white;
+  font-weight:700; font-family:'Poppins',sans-serif;
+  border-radius:10px; cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:opacity 0.2s;
+}
+.submit-btn:hover:not(:disabled) { opacity:0.88; }
+.submit-btn:disabled { background:#d1d5db; cursor:not-allowed; }
+.spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,0.35); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+.spinner.show { display:block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+#msg { font-size:13px; border-radius:9px; }
+#msg.success { background:#f0fdf4; color:#15803d; padding:10px 14px; border:1px solid #86efac; }
+#msg.error   { background:#fef2f2; color:#991b1b; padding:10px 14px; border:1px solid #fecaca; }
+
+@media (max-width:560px) {
+  .main { padding:14px; }
+  .row-2 { grid-template-columns:1fr; }
+  .section-body { padding:14px; gap:10px; }
+}
+@media (max-width:400px) { .main { padding:10px; } }
+</style>
+</head>
+<body>
+
+<div class="main">
+  <div class="form-wrap">
+
+    <div class="page-header">
+      <div class="page-header-text">
+        <h2>Late Request Submission</h2>
+      </div>
+    </div>
+
+    <form id="lateForm" onsubmit="event.preventDefault();submitLate();" style="display:contents;">
+
+      <div class="section-card">
+        <div class="section-label">
+          <div class="section-label-dot" style="background:#6366f1;"></div>
+          <span>Schedule</span>
+        </div>
+        <div class="section-body">
+          <div class="row-2">
+            <div class="field">
+              <div class="field-lbl">Date</div>
+              <div class="field-wrap">
+                <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+                <input id="dateInput" type="date" required>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-lbl">Arrival Time</div>
+              <div class="field-wrap">
+                <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+                <input id="timeInput" type="time" required>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">
+          <div class="section-label-dot" style="background:#f59e0b;"></div>
+          <span>Reason</span>
+        </div>
+        <div class="section-body">
+          <div class="field">
+            <div class="field-lbl">Select Reason</div>
+            <div class="field-wrap">
+              <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+              <select id="reasonInput" required onchange="handleReasonChange()">
+                <option value="">Choose a reason...</option>
+                <option value="Bus Late">Bus Late</option>
+                <option value="Faculty Permission LC">Faculty Permission LC</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div class="reason-chip safe" id="hintSafe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              Reviewed by mentor — no automatic penalty
+            </div>
+            <div class="reason-chip faculty" id="hintFaculty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              Pre-approved by faculty — no penalty applied
+            </div>
+            <div class="reason-chip penalty" id="hintPenalty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              LC + penalty — min 10 words description required. Mentor can remove before 9:15 AM
+            </div>
+          </div>
+<div class="field" id="periodGroup" style="margin-bottom:16px;">
+
+  <div class="field-lbl" style="font-size:12px;font-weight:600;color:#666;margin-bottom:6px;">
+    Period
+  </div>
+
+  <div class="field-wrap" style="position:relative;">
+
+    <!-- Icon -->
+    <div class="field-icon"
+      style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#888;pointer-events:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <path d="M8 2v4M16 2v4M3 10h18"/>
+      </svg>
+    </div>
+
+    <!-- Select -->
+    <select id="periodInput"
+      style="
+        width:100%;
+        padding:10px 12px 10px 42px;
+        border-radius:10px;
+        border:1px solid #ccc;
+        background:#f9f9f9;
+        font-size:14px;
+        outline:none;
+        appearance:none;
+        cursor:pointer;
+        font-family:monospace; /* KEY */
+      "
+    >
+      <option value="">Select period...</option>
+
+      <!-- FIXED ALIGNMENT -->
+      <option value="1">Period 1  | 08:55 - 09:50 AM</option>
+      <option value="2">Period 2  | 09:50 - 10:45 AM</option>
+      <option value="3">Period 3  | 11:05 - 12:00   </option>
+      <option value="4">Period 4  | 12:00 - 12:55 PM</option>
+      <option value="5">Period 5  | 01:45 - 02:35 PM</option>
+      <option value="6">Period 6  | 02:35 - 03:25 PM</option>
+      <option value="7">Period 7  | 03:25 - 04:15 PM</option>
+
+    </select>
+
+  </div>
+</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">
+          <div class="section-label-dot" style="background:#22c55e;"></div>
+          <span>Description</span>
+        </div>
+        <div class="section-body">
+          <div class="field">
+            <div class="field-wrap">
+              <div class="field-icon top"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+              <textarea id="descInput" placeholder="Briefly describe your situation..." oninput="updateWordCount()"></textarea>
+            </div>
+            <div class="desc-footer">
+              <span class="desc-note" id="descNote">Description is required for this reason</span>
+              <span class="word-pill" id="wordCount">0 words</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <div class="spinner" id="spinner"></div>
+        <span id="btnText">Submit Request</span>
+        <svg id="btnArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div id="msg"></div>
+
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+function logout(){try{window.parent.logout();}catch(e){}auth.signOut().then(()=>{window.currentUserData=null;window.location.href="login.html";});}
+
+// Period start times [h, m] in 24h — cutoff = 10 min before start
+const PERIOD_STARTS = {
+  "1":[8,55], "2":[9,50], "3":[11,5],
+  "4":[12,0], "5":[13,45], "6":[14,35], "7":[15,25]
+};
+
+function applyPeriodCutoffs(){
+  const now = new Date();
+  const nowMins = now.getHours()*60 + now.getMinutes();
+  const sel = document.getElementById("periodInput");
+  Array.from(sel.options).forEach(opt => {
+    if (!opt.value) return;
+    const [h,m] = PERIOD_STARTS[opt.value];
+    opt.disabled = (nowMins >= h*60 + m - 10);
+  });
+  if (sel.value && sel.options[sel.selectedIndex]?.disabled) sel.value = "";
+}
+
+setInterval(()=>{ if(document.getElementById("periodGroup").classList.contains("show")) applyPeriodCutoffs(); }, 60000);
+
+function handleReasonChange(){
+  const r         = document.getElementById("reasonInput").value;
+  const isBus     = r === "Bus Late";
+  const isFaculty = r === "Faculty Permission LC";
+  const isPenalty = r !== "" && !isBus && !isFaculty;
+
+  document.getElementById("hintSafe").classList.toggle("show", isBus);
+  document.getElementById("hintFaculty").classList.toggle("show", isFaculty);
+  document.getElementById("hintPenalty").classList.toggle("show", isPenalty);
+
+  const pg = document.getElementById("periodGroup");
+  pg.classList.toggle("show", isFaculty);
+  const pi = document.getElementById("periodInput");
+  pi.required = isFaculty;
+  if (!isFaculty) pi.value = "";
+  if (isFaculty) applyPeriodCutoffs();
+
+  document.getElementById("descNote").classList.toggle("show", isFaculty);
+  updateWordCount();
+}
+
+function updateWordCount(){
+  const desc   = document.getElementById("descInput").value.trim();
+  const words  = desc ? desc.split(/\s+/).filter(Boolean).length : 0;
+  const reason = document.getElementById("reasonInput").value;
+  const isBus  = reason === "Bus Late";
+  const el     = document.getElementById("wordCount");
+  el.textContent = words + " word" + (words !== 1 ? "s" : "");
+  el.className = "word-pill";
+  if (!isBus && reason !== "") el.classList.add(words < 10 ? "warn" : "ok");
+}
+
+function resetForm(){
+  document.getElementById("lateForm").reset();
+  document.getElementById("wordCount").textContent = "0 words";
+  document.getElementById("wordCount").className = "word-pill";
+  ["hintSafe","hintFaculty","hintPenalty"].forEach(id => document.getElementById(id).classList.remove("show"));
+  document.getElementById("periodGroup").classList.remove("show");
+  document.getElementById("descNote").classList.remove("show");
+  document.getElementById("periodInput").required = false;
+}
+
+function submitLate(){
+  const date   = document.getElementById("dateInput").value;
+  const time   = document.getElementById("timeInput").value;
+  const reason = document.getElementById("reasonInput").value;
+  const desc   = document.getElementById("descInput").value.trim();
+  const period = document.getElementById("periodInput").value;
+
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("submitBtn");
+  const sp  = document.getElementById("spinner");
+  const bt  = document.getElementById("btnText");
+  const ba  = document.getElementById("btnArrow");
+
+  msg.innerText = ""; msg.className = "";
+
+  const isFacultyLC = reason === "Faculty Permission LC";
+  const isBus       = reason === "Bus Late";
+
+  if (!isBus) {
+    const w = desc.split(/\s+/).filter(Boolean).length;
+    if (!desc) { msg.className="error"; msg.innerText="Description is required."; return; }
+    if (w < 10) { msg.className="error"; msg.innerText="Description must be at least 10 words."; return; }
+  }
+  if (isFacultyLC && !period) { msg.className="error"; msg.innerText="Please select a period for Faculty Permission LC."; return; }
+
+  const sd = window.currentUserData;
+  if (!sd) { msg.className="error"; msg.innerText="Session expired. Please login again."; setTimeout(()=>window.location.replace("login.html"),2000); return; }
+
+  const status         = isFacultyLC ? "approved" : "pending";
+  const penalty        = isFacultyLC ? false : !isBus;
+  const mentor_pending = isFacultyLC ? true  : false;
+
+  btn.disabled = true; sp.classList.add("show"); ba.style.display="none"; bt.textContent="Submitting...";
+
+  const docData = {
+    name:sd.name, roll_no:sd.roll_no||"", email:auth.currentUser.email,
+    class:sd.class||"", dept:sd.dept||"",
+    date, arrival_time:time, reason, description:desc,
+    status, penalty, mentor_pending,
+    timestamp:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  if (isFacultyLC) docData.period = period;
+
+  db.collection("late_requests").add(docData)
+    .then(() => {
+      msg.className = "success";
+      msg.innerText = isFacultyLC
+        ? "Request submitted! Showing as Accepted in your history."
+        : "Late request submitted successfully!";
+      resetForm();
+      if (penalty) incrementStudentLateCount(auth.currentUser.email);
+    })
+    .catch(e => { console.error(e); msg.className="error"; msg.innerText="Error submitting. Please try again."; })
+    .finally(() => { btn.disabled=false; sp.classList.remove("show"); ba.style.display=""; bt.textContent="Submit Request"; });
+}
+
+async function incrementStudentLateCount(email){
+  try{
+    const snap=await db.collection("users").where("email","==",email).limit(1).get();
+    if(snap.empty) return;
+    const ref=snap.docs[0].ref, data=snap.docs[0].data();
+    const nc=(data.late_count||0)+1;
+    await ref.update({late_count:nc});
+    if(nc>3){
+      const ex=await db.collection("lc_list").where("email","==",email).get();
+      if(ex.empty){
+        await db.collection("lc_list").add({email,name:data.name,roll_no:data.roll_no||"",late_count:nc,added_at:firebase.firestore.FieldValue.serverTimestamp()});
+      } else { await ex.docs[0].ref.update({late_count:nc}); }
+    }
+  }catch(e){console.error(e);}
+}
+
+function onAuthReady(user,userData){
+  window.currentUserData=userData;
+  document.getElementById("userName")&&(document.getElementById("userName").textContent=userData.roll_no||userData.name);
+  document.getElementById("userInitials")&&(document.getElementById("userInitials").textContent=userData.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase());
+
+  const today    = new Date();
+  const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+  const fmt      = d => d.toISOString().split("T")[0];
+  const dateEl   = document.getElementById("dateInput");
+  dateEl.min     = fmt(today);
+  dateEl.max     = fmt(tomorrow);
+  dateEl.value   = fmt(today);
+
+  const now = new Date();
+  document.getElementById("timeInput").value =
+    `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+  applyPeriodCutoffs();
+}
+
+requireAuth("student");
+</script>
+</body>
+</html>

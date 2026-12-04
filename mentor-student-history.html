@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Student History - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; padding:20px 24px; overflow:auto; }
+
+.student-banner {
+  background:linear-gradient(135deg,#1b3a4b 0%,#0f2537 100%);
+  border-radius:14px; padding:18px 20px; margin-bottom:16px;
+  display:flex; align-items:center; gap:16px;
+  border:1px solid rgba(255,255,255,0.06);
+  box-shadow:0 4px 20px rgba(0,0,0,0.15);
+}
+.sb-avatar {
+  width:48px; height:48px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:'Poppins',sans-serif; font-size:18px; font-weight:700;
+  color:white; flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(34,197,94,0.25);
+}
+.sb-info { flex:1; min-width:0; }
+.sb-name {
+  font-family:'Poppins',sans-serif; font-size:16px; font-weight:700;
+  color:white; line-height:1.2; margin-bottom:3px;
+}
+.sb-roll {
+  font-size:12px; color:#64748b; font-weight:500;
+  letter-spacing:0.3px; margin-bottom:10px;
+}
+.sb-meta { display:flex; gap:8px; flex-wrap:wrap; }
+.sb-chip {
+  display:inline-flex; align-items:center; gap:5px;
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px; padding:4px 11px;
+  font-size:11.5px; color:#e2e8f0; font-weight:500;
+  transition:background 0.15s;
+}
+.sb-chip:hover { background:rgba(255,255,255,0.12); }
+.sb-chip svg { width:11px; height:11px; stroke:#4ade80; flex-shrink:0; }
+.sb-chip.mentor-chip svg { stroke:#a5b4fc; }
+.sb-chip.mentor-chip { border-color:rgba(165,180,252,0.2); }
+
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.stat-card { background:white; border:1px solid #e5e7eb; padding:14px 16px; border-radius:12px; }
+.stat-card .lbl { font-size:10px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:7px; }
+.stat-card .num { font-family:'Poppins',sans-serif; font-size:24px; font-weight:600; line-height:1; }
+
+.lc-warn { display:none; align-items:center; gap:8px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:9px 13px; margin-bottom:14px; }
+.lc-warn-dot { width:6px; height:6px; background:#ef4444; border-radius:50%; flex-shrink:0; }
+.lc-warn span { font-size:12px; color:#991b1b; font-weight:500; }
+
+.card { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.card-header { padding:12px 18px; border-bottom:1px solid #f3f4f6; display:flex; align-items:center; gap:8px; }
+.card-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.card-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#111827; }
+
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; min-width:680px; }
+th { background:#f9fafb; text-align:left; padding:9px 13px; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; font-weight:500; border-bottom:1px solid #f3f4f6; white-space:nowrap; }
+td { padding:10px 13px; border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fafafa; }
+
+#historyBody { width:100%; }
+.empty-msg  { text-align:center; padding:36px; color:#9ca3af; font-size:13px; display:block; width:100%; }
+.loading-msg { text-align:center; padding:36px; color:#9ca3af; font-style:italic; font-size:13px; display:block; width:100%; }
+
+.badge { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; display:inline-block; white-space:nowrap; }
+.badge-pending   { background:#fef3c7; color:#92400e; }
+.badge-accepted  { background:#d1fae5; color:#065f46; }
+.badge-rejected  { background:#fee2e2; color:#991b1b; }
+.badge-penalty   { background:#fee2e2; color:#991b1b; }
+.badge-none      { background:#d1fae5; color:#065f46; }
+.badge-warning   { background:#fef3c7; color:#92400e; }
+.badge-reduction { background:#fee2e2; color:#991b1b; }
+
+.btn-view {
+  background:#f8fafc; color:#475569;
+  border:1px solid #e2e8f0;
+  padding:3px 10px; border-radius:6px;
+  font-size:11px; font-weight:600;
+  cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition:all 0.15s; white-space:nowrap;
+}
+.btn-view:hover { background:#f1f5f9; border-color:#cbd5e1; color:#1e293b; }
+
+.hist-cards { display:none; flex-direction:column; gap:10px; padding:12px; }
+.hc { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.hc table { width:100%; border-collapse:collapse; min-width:0; }
+.hc table th { background:#f9fafb; text-align:left; padding:7px 12px; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; border-bottom:1px solid #f3f4f6; white-space:nowrap; width:38%; }
+.hc table td { padding:7px 12px; font-size:13px; color:#374151; border-bottom:1px solid #f3f4f6; font-weight:500; }
+.hc table tr:last-child th, .hc table tr:last-child td { border-bottom:none; }
+
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,0.5);
+  align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:white; border-radius:14px; width:100%;
+  max-width:460px; overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,0.25);
+  animation:modalIn 0.18s ease;
+}
+@keyframes modalIn {
+  from { opacity:0; transform:translateY(10px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+.modal-header {
+  background:#1b3a4b; padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.modal-header-left { display:flex; align-items:center; gap:9px; }
+.modal-header-left svg { width:15px; height:15px; stroke:#4ade80; flex-shrink:0; }
+.modal-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:white; }
+.modal-close {
+  width:28px; height:28px; border-radius:7px;
+  background:rgba(255,255,255,0.1); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.modal-close:hover { background:rgba(255,255,255,0.2); }
+.modal-close svg { width:13px; height:13px; stroke:white; }
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #f3f4f6; }
+.mg-cell { padding:11px 16px; display:flex; flex-direction:column; gap:3px; border-right:1px solid #f3f4f6; border-bottom:1px solid #f3f4f6; }
+.mg-cell:nth-child(2n) { border-right:none; }
+.mg-cell:nth-last-child(-n+2) { border-bottom:none; }
+.mg-lbl { font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; }
+.mg-val { font-size:13px; color:#111827; font-weight:500; }
+.modal-desc-section { padding:14px 18px; }
+.modal-desc-lbl { font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; margin-bottom:8px; }
+.modal-desc-text { font-size:13px; color:#374151; line-height:1.75; background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; min-height:60px; }
+
+@media (max-width:640px) {
+  .stats { grid-template-columns:repeat(2,1fr); gap:10px; }
+  .stat-card .num { font-size:20px; }
+  .stat-card { padding:12px 14px; }
+}
+@media (max-width:600px) {
+  .table-wrap table { display:none; }
+  .hist-cards { display:flex; }
+}
+@media (max-width:560px) {
+  .main { padding:14px 16px; }
+  .modal-grid { grid-template-columns:1fr; }
+  .mg-cell { border-right:none; }
+  .mg-cell:nth-last-child(-n+2) { border-bottom:1px solid #f3f4f6; }
+  .mg-cell:last-child { border-bottom:none; }
+}
+@media (max-width:400px) {
+  .main { padding:10px 12px; }
+  .stats { grid-template-columns:1fr 1fr; }
+  .sb-num { font-size:15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="main">
+
+  <div class="student-banner">
+    <div class="sb-avatar" id="bannerInitials">S</div>
+    <div class="sb-info">
+      <div class="sb-name" id="bannerName">Loading...</div>
+      <div class="sb-roll" id="bannerRoll">—</div>
+      <div class="sb-meta">
+        <span class="sb-chip" id="bannerClass" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span id="bannerClassName">—</span>
+        </span>
+        <span class="sb-chip mentor-chip" id="bannerMentor" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span id="bannerMentorName">—</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="lbl">Total Requests</div><div class="num" id="statTotal" style="color:#22c55e;">-</div></div>
+    <div class="stat-card"><div class="lbl">Late Count</div><div class="num" id="statLateCount" style="color:#ef4444;">-</div></div>
+    <div class="stat-card"><div class="lbl">Accepted</div><div class="num" id="statApproved" style="color:#10b981;">-</div></div>
+    <div class="stat-card"><div class="lbl">Att. Reduction</div><div class="num" id="statReduction" style="color:#7c3aed;">-</div></div>
+  </div>
+
+  <div class="lc-warn" id="lcWarning">
+    <div class="lc-warn-dot"></div>
+    <span id="lcWarnText">This student is on the LC list.</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-dot" style="background:#22c55e;"></div>
+      <span class="card-title" id="cardTitle">All Requests</span>
+    </div>
+    <div class="table-wrap">
+      <div id="historyBody"><div class="loading-msg">Loading...</div></div>
+    </div>
+    <div class="hist-cards" id="historyCards"></div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="descModal" onclick="if(event.target===this)closeDescModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        <span class="modal-title">Request Details</span>
+      </div>
+      <button class="modal-close" onclick="closeDescModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-grid" id="modalGrid"></div>
+    <div class="modal-desc-section">
+      <div class="modal-desc-lbl">Description</div>
+      <div class="modal-desc-text" id="modalDescText">—</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+let _rowData = [];
+
+function openDescModal(idx) {
+  const { r, penaltyStatus, displayStatus } = _rowData[idx];
+  const sb = displayStatus==="accepted"?'<span class="badge badge-accepted">Accepted</span>':displayStatus==="rejected"?'<span class="badge badge-rejected">Rejected</span>':'<span class="badge badge-pending">Pending</span>';
+  const pb = penaltyStatus==="applied"?'<span class="badge badge-penalty">Applied</span>':'<span class="badge badge-none">None</span>';
+  document.getElementById("modalGrid").innerHTML = `
+    <div class="mg-cell"><span class="mg-lbl">Date</span><span class="mg-val">${r.date||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Arrival</span><span class="mg-val">${r.arrival_time||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Reason</span><span class="mg-val">${r.reason||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Status</span><span class="mg-val">${sb}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Penalty</span><span class="mg-val">${pb}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Submitted</span><span class="mg-val" style="font-size:12px;color:#6b7280;">${formatTime(r.timestamp)}</span></div>
+  `;
+  document.getElementById("modalDescText").textContent = r.description || "No description provided.";
+  document.getElementById("descModal").classList.add("open");
+}
+function closeDescModal() {
+  document.getElementById("descModal").classList.remove("open");
+}
+
+function logout() {
+  try { window.parent.logout(); } catch(e) {}
+  auth.signOut().then(() => { window.currentUserData = null; window.location.href = "login.html"; });
+}
+function formatTime(ts) {
+  if (!ts) return "—";
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleString("en-IN", { dateStyle:"medium", timeStyle:"short" });
+}
+function getPenaltyStatus(r) {
+  const isBus     = r.reason && r.reason.toLowerCase() === "bus late";
+  const isFaculty = r.reason === "Faculty Permission LC";
+  if (isBus || isFaculty) return r.status === "rejected" ? "applied" : "none";
+  if (r.penalty_removed === true) return "none";
+  return "applied";
+}
+function getDisplayStatus(r) {
+  if (r.status === "approved") return "accepted";
+  if (r.penalty_removed === true) return "accepted";
+  if (r.status === "rejected") return "rejected";
+  return "pending";
+}
+
+async function loadStudentHistory(email) {
+  const snap = await db.collection("late_requests").where("email","==",email).get();
+  const docs = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  docs.sort((a,b) => {
+    const ta = a.timestamp ? (a.timestamp.toDate ? a.timestamp.toDate() : new Date(a.timestamp)) : new Date(0);
+    const tb = b.timestamp ? (b.timestamp.toDate ? b.timestamp.toDate() : new Date(b.timestamp)) : new Date(0);
+    return tb - ta;
+  });
+  return docs;
+}
+
+async function onAuthReady(user, userData) {
+  window.currentUserData = userData;
+
+  const params = new URLSearchParams(window.location.search);
+  const studentEmail = params.get("email");
+  const studentName  = decodeURIComponent(params.get("name") || "Student");
+  const studentRoll  = decodeURIComponent(params.get("roll") || "—");
+
+  document.getElementById("bannerName").textContent = studentName;
+  document.getElementById("bannerRoll").textContent = studentRoll;
+  document.getElementById("bannerInitials").textContent = studentName.charAt(0).toUpperCase();
+  document.getElementById("cardTitle").textContent = `All Requests — ${studentName}`;
+
+  if (studentEmail) {
+    try {
+      const studentSnap = await db.collection("users").where("email","==",decodeURIComponent(studentEmail)).limit(1).get();
+      if (!studentSnap.empty) {
+        const sd = studentSnap.docs[0].data();
+        if (sd.class) {
+          document.getElementById("bannerClassName").textContent = sd.class;
+          document.getElementById("bannerClass").style.display = "inline-flex";
+        }
+        if (sd.class) {
+          const mSnap = await db.collection("users").where("role","==","mentor").where("class","==",sd.class).limit(1).get();
+          if (!mSnap.empty) {
+            document.getElementById("bannerMentorName").textContent = mSnap.docs[0].data().name || "—";
+            document.getElementById("bannerMentor").style.display = "inline-flex";
+          }
+        }
+      }
+    } catch(e) { console.error(e); }
+  }
+
+  if (!studentEmail) {
+    document.getElementById("historyBody").innerHTML = '<div class="empty-msg">No student selected.</div>';
+    return;
+  }
+
+  const requests = await loadStudentHistory(decodeURIComponent(studentEmail));
+  const body = document.getElementById("historyBody");
+
+  if (!requests.length) {
+    body.innerHTML = '<div class="empty-msg">No late requests found for this student</div>';
+    ["statTotal","statLateCount","statApproved"].forEach(id => document.getElementById(id).innerText = "0");
+    document.getElementById("statReduction").innerText = "0%";
+    return;
+  }
+
+  const oldestFirst = [...requests].reverse();
+  let rc = 0;
+  const rowData = oldestFirst.map(r => {
+    const ps = getPenaltyStatus(r); const al = ps==="applied"; if(al) rc++;
+    return { r, count:rc, addsLC:al, penaltyStatus:ps, displayStatus:getDisplayStatus(r) };
+  });
+  rowData.reverse();
+  _rowData = rowData;
+
+  const llc = rowData.length ? rowData[0].count : 0;
+  const rs  = rowData.filter(x => x.count > 3 && x.addsLC).length;
+  const red = (rs * 0.25).toFixed(2);
+  const ac  = rowData.filter(x => x.displayStatus === "accepted").length;
+
+  document.getElementById("statTotal").innerText    = requests.length;
+  document.getElementById("statLateCount").innerText = llc;
+  document.getElementById("statApproved").innerText  = ac;
+  document.getElementById("statReduction").innerText = red + "%";
+
+  if (llc >= 3) {
+    document.getElementById("lcWarning").style.display = "flex";
+    document.getElementById("lcWarnText").textContent = `${studentName} is on the LC list with ${llc} late entries.`;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Date</th><th>Arrival</th><th>Reason</th><th>Description</th>
+    <th>Status</th><th>Penalty</th><th>Submitted At</th>
+    <th style="text-align:center;">LC</th>
+  </tr></thead><tbody>`;
+
+  rowData.forEach(({ r, count, addsLC, penaltyStatus, displayStatus }, idx) => {
+    const sb = displayStatus==="accepted"?'<span class="badge badge-accepted">Accepted</span>':displayStatus==="rejected"?'<span class="badge badge-rejected">Rejected</span>':'<span class="badge badge-pending">Pending</span>';
+    const pb = penaltyStatus==="applied"?'<span class="badge badge-penalty">Applied</span>':'<span class="badge badge-none">None</span>';
+    let lcc;
+    if (count>3&&addsLC) lcc=`<td style="text-align:center;"><span style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:#ef4444;">${count}</span><br><span class="badge badge-reduction" style="margin-top:3px;display:inline-block;">-0.25%</span></td>`;
+    else if (count===3&&addsLC) lcc=`<td style="text-align:center;"><span style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:#f59e0b;">${count}</span><br><span class="badge badge-warning" style="margin-top:3px;display:inline-block;">Warning</span></td>`;
+    else lcc=`<td style="text-align:center;font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:#374151;">${count}</td>`;
+    html += `<tr>
+      <td>${r.date||"—"}</td><td>${r.arrival_time||"—"}</td><td>${r.reason||"—"}</td>
+      <td><button class="btn-view" onclick="openDescModal(${idx})">View</button></td>
+      <td>${sb}</td><td>${pb}</td>
+      <td style="color:#9ca3af;font-size:11px;white-space:nowrap;">${formatTime(r.timestamp)}</td>
+      ${lcc}
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  body.innerHTML = html;
+
+  document.getElementById("historyCards").innerHTML = rowData.map(({ r, count, addsLC, penaltyStatus, displayStatus }, idx) => {
+    const sb = displayStatus==="accepted"?'<span class="badge badge-accepted">Accepted</span>':displayStatus==="rejected"?'<span class="badge badge-rejected">Rejected</span>':'<span class="badge badge-pending">Pending</span>';
+    const pb = penaltyStatus==="applied"?'<span class="badge badge-penalty">Applied</span>':'<span class="badge badge-none">None</span>';
+    let lc;
+    if (count>3&&addsLC) lc=`<span style="font-weight:700;color:#ef4444;">${count}</span> <span class="badge badge-reduction" style="margin-left:4px;">-0.25%</span>`;
+    else if (count===3&&addsLC) lc=`<span style="font-weight:700;color:#f59e0b;">${count}</span> <span class="badge badge-warning" style="margin-left:4px;">Warning</span>`;
+    else lc=`<span style="font-weight:600;color:#374151;">${count}</span>`;
+    return `<div class="hc"><table>
+      <tr><th>Date</th><td>${r.date||"—"}</td></tr>
+      <tr><th>Arrival</th><td>${r.arrival_time||"—"}</td></tr>
+      <tr><th>Reason</th><td>${r.reason||"—"}</td></tr>
+      <tr><th>Status</th><td>${sb}</td></tr>
+      <tr><th>Penalty</th><td>${pb}</td></tr>
+      <tr><th>LC Count</th><td>${lc}</td></tr>
+      <tr><th>Submitted</th><td style="color:#9ca3af;font-size:12px;">${formatTime(r.timestamp)}</td></tr>
+      <tr><th>Description</th><td><button class="btn-view" onclick="openDescModal(${idx})">View</button></td></tr>
+    </table></div>`;
+  }).join("");
+}
+
+requireAuth(["mentor","hod"]);
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Late Comer ERP - Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f0f2f5; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+
+.login-card {
+  background:white; border-radius:20px;
+  width:100%; max-width:380px;
+  box-shadow:0 8px 40px rgba(0,0,0,0.10);
+  overflow:hidden;
+  padding:36px 32px 32px;
+  display:flex; flex-direction:column; align-items:center;
+}
+
+.logo-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:24px; }
+.logo-img { width:72px; height:72px; object-fit:contain; border-radius:16px; }
+.logo-name { font-family:'Poppins',sans-serif; font-size:13px; font-weight:700; color:#1b3a4b; letter-spacing:0.3px; }
+.logo-sub  { font-size:11px; color:#9ca3af; margin-top:-4px; }
+
+.welcome-title { font-family:'Poppins',sans-serif; font-size:20px; font-weight:700; color:#111827; margin-bottom:4px; text-align:center; }
+.welcome-sub   { font-size:13px; color:#6b7280; text-align:center; margin-bottom:24px; }
+
+.role-toggle {
+  display:flex; background:#f3f4f6; border-radius:12px;
+  padding:4px; gap:4px; margin-bottom:28px; width:100%;
+}
+.role-btn {
+  flex:1; padding:10px 0; border:none; border-radius:9px;
+  font-family:'Poppins',sans-serif; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all 0.22s; color:#6b7280; background:transparent;
+}
+.role-btn.active {
+  background:#1b3a4b; color:white;
+  box-shadow:0 2px 10px rgba(27,58,75,0.25);
+}
+
+.form-wrap { width:100%; display:none; flex-direction:column; gap:14px; }
+.form-wrap.show { display:flex; }
+
+.field-group { display:flex; flex-direction:column; gap:5px; }
+.field-label { font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; }
+.field-wrap { position:relative; }
+.field-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); pointer-events:none; }
+.field-icon svg { width:15px; height:15px; stroke:#9ca3af; }
+input[type=email], input[type=password] {
+  width:100%; padding:11px 14px 11px 40px;
+  border:1.5px solid #e5e7eb; border-radius:10px;
+  font-size:13.5px; font-family:'DM Sans',sans-serif;
+  color:#111827; background:#f9fafb; transition:all 0.2s;
+}
+input[type=email]:focus, input[type=password]:focus {
+  outline:none; border-color:#1b3a4b;
+  box-shadow:0 0 0 3px rgba(27,58,75,0.10); background:white;
+}
+input.field-error { border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,0.10) !important; }
+
+.field-err-msg {
+  font-size:11.5px; color:#ef4444; font-weight:500;
+  display:none; align-items:center; gap:4px; margin-top:2px;
+}
+.field-err-msg.show { display:flex; }
+.field-err-msg svg { width:12px; height:12px; stroke:#ef4444; flex-shrink:0; }
+
+.submit-btn {
+  width:100%; padding:13px; border:none;
+  background:#1b3a4b; color:white;
+  font-weight:700; font-family:'Poppins',sans-serif;
+  border-radius:11px; cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  transition:opacity 0.2s, transform 0.15s;
+  margin-top:4px;
+}
+.submit-btn:hover:not(:disabled) { opacity:0.88; transform:translateY(-1px); }
+.submit-btn:active:not(:disabled) { transform:translateY(0); }
+.submit-btn:disabled { background:#d1d5db; cursor:not-allowed; transform:none; }
+
+.spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,0.4); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+.spinner.show { display:block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.general-error {
+  display:none; align-items:center; gap:8px;
+  background:#fef2f2; border:1px solid #fecaca;
+  border-radius:9px; padding:10px 12px; margin-top:4px; width:100%;
+}
+.general-error.show { display:flex; }
+.ge-dot { width:6px; height:6px; background:#ef4444; border-radius:50%; flex-shrink:0; }
+.ge-text { font-size:12px; color:#991b1b; font-weight:500; }
+
+.footer-note { font-size:11px; color:#9ca3af; margin-top:20px; text-align:center; }
+
+@media (max-width:440px) {
+  .login-card { padding:28px 20px 24px; border-radius:16px; }
+  .welcome-title { font-size:18px; }
+  .role-btn { font-size:12px; padding:9px 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+
+  <div class="logo-wrap">
+    <img src="kpr-logo.png" alt="KPR Logo" class="logo-img">
+  </div>
+
+  <div class="welcome-title">Welcome Back</div>
+  <div class="welcome-sub">Sign in to continue</div>
+
+  <div class="role-toggle">
+    <button class="role-btn active" id="roleStudent" onclick="selectRole('student')">KPRIET</button>
+    <button class="role-btn"        id="roleStaff"   onclick="selectRole('staff')">ERP</button>
+  </div>
+
+  <div class="form-wrap show" id="formStudent">
+    <div class="field-group">
+      <div class="field-label">Email</div>
+      <div class="field-wrap">
+        <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+        <input type="email" id="sEmail" placeholder="Enter your email" autocomplete="email" oninput="clearFieldError('sEmail','sEmailErr')">
+      </div>
+      <div class="field-err-msg" id="sEmailErr">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="sEmailErrTxt">Invalid email address</span>
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Password</div>
+      <div class="field-wrap">
+        <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <input type="password" id="sPassword" placeholder="Enter your password" autocomplete="current-password" oninput="clearFieldError('sPassword','sPasswordErr')">
+      </div>
+      <div class="field-err-msg" id="sPasswordErr">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="sPasswordErrTxt">Incorrect password</span>
+      </div>
+    </div>
+    <div class="general-error" id="sGeneralErr">
+      <div class="ge-dot"></div><span class="ge-text" id="sGeneralErrTxt">Login failed</span>
+    </div>
+    <button class="submit-btn" id="sBtnLogin" onclick="doLogin('student')">
+      <div class="spinner" id="sSpinner"></div>
+      <span id="sBtnText">Sign In</span>
+      <svg id="sBtnArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div class="form-wrap" id="formStaff">
+    <div class="field-group">
+      <div class="field-label">Email</div>
+      <div class="field-wrap">
+        <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+        <input type="email" id="mEmail" placeholder="Enter your email" autocomplete="email" oninput="clearFieldError('mEmail','mEmailErr')">
+      </div>
+      <div class="field-err-msg" id="mEmailErr">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="mEmailErrTxt">Invalid email address</span>
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Password</div>
+      <div class="field-wrap">
+        <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <input type="password" id="mPassword" placeholder="Enter your password" autocomplete="current-password" oninput="clearFieldError('mPassword','mPasswordErr')">
+      </div>
+      <div class="field-err-msg" id="mPasswordErr">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="mPasswordErrTxt">Incorrect password</span>
+      </div>
+    </div>
+    <div class="general-error" id="mGeneralErr">
+      <div class="ge-dot"></div><span class="ge-text" id="mGeneralErrTxt">Login failed</span>
+    </div>
+    <button class="submit-btn" id="mBtnLogin" onclick="doLogin('staff')">
+      <div class="spinner" id="mSpinner"></div>
+      <span id="mBtnText">Sign In</span>
+      <svg id="mBtnArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div class="footer-note">KPR Institute of Engineering and Technology</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+initAuthListener();
+
+let currentRole = "student";
+
+function selectRole(role) {
+  currentRole = role;
+  document.getElementById("roleStudent").classList.toggle("active", role === "student");
+  document.getElementById("roleStaff").classList.toggle("active",   role === "staff");
+  document.getElementById("formStudent").classList.toggle("show", role === "student");
+  document.getElementById("formStaff").classList.toggle("show",   role === "staff");
+  clearAllErrors("student");
+  clearAllErrors("staff");
+}
+
+function clearFieldError(inputId, errId) {
+  document.getElementById(inputId).classList.remove("field-error");
+  document.getElementById(errId).classList.remove("show");
+}
+
+function clearAllErrors(role) {
+  const p = role === "student" ? "s" : "m";
+  document.getElementById(p+"Email").classList.remove("field-error");
+  document.getElementById(p+"EmailErr").classList.remove("show");
+  document.getElementById(p+"Password").classList.remove("field-error");
+  document.getElementById(p+"PasswordErr").classList.remove("show");
+  document.getElementById(p+"GeneralErr").classList.remove("show");
+}
+
+function showFieldError(inputId, errId, msg) {
+  const inp = document.getElementById(inputId);
+  inp.classList.add("field-error");
+  const errEl = document.getElementById(errId);
+  errEl.querySelector("span").textContent = msg;
+  errEl.classList.add("show");
+}
+
+function showGeneralError(role, msg) {
+  const p = role === "student" ? "s" : "m";
+  document.getElementById(p+"GeneralErrTxt").textContent = msg;
+  document.getElementById(p+"GeneralErr").classList.add("show");
+}
+
+function setLoading(role, loading) {
+  const p = role === "student" ? "s" : "m";
+  const btn = document.getElementById(p+"BtnLogin");
+  btn.disabled = loading;
+  document.getElementById(p+"Spinner").classList.toggle("show", loading);
+  document.getElementById(p+"BtnArrow").style.display = loading ? "none" : "";
+  document.getElementById(p+"BtnText").textContent = loading ? "Signing in..." : "Sign In";
+}
+
+function doLogin(role) {
+  const p = role === "student" ? "s" : "m";
+  const email    = document.getElementById(p+"Email").value.trim();
+  const password = document.getElementById(p+"Password").value;
+
+  clearAllErrors(role);
+
+  if (!email && !password) {
+    showFieldError(p+"Email",    p+"EmailErr",    "Please enter your email");
+    showFieldError(p+"Password", p+"PasswordErr", "Please enter your password");
+    return;
+  }
+  if (!email) {
+    showFieldError(p+"Email", p+"EmailErr", "Please enter your email");
+    return;
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    showFieldError(p+"Email", p+"EmailErr", "Invalid email address");
+    return;
+  }
+  if (!password) {
+    showFieldError(p+"Password", p+"PasswordErr", "Please enter your password");
+    return;
+  }
+  if (password.length < 6) {
+    showFieldError(p+"Password", p+"PasswordErr", "Password must be at least 6 characters");
+    return;
+  }
+
+  setLoading(role, true);
+
+  auth.signInWithEmailAndPassword(email, password)
+    .catch((error) => {
+      setLoading(role, false);
+      switch (error.code) {
+        case "auth/invalid-email":
+          showFieldError(p+"Email", p+"EmailErr", "Invalid email address");
+          break;
+        case "auth/user-not-found":
+          showGeneralError(role, "No account found with this email. Please check and try again.");
+          break;
+        case "auth/wrong-password":
+          showFieldError(p+"Password", p+"PasswordErr", "Incorrect password. Please try again.");
+          break;
+        case "auth/invalid-credential":
+          showGeneralError(role, "Incorrect email or password. Please check your credentials.");
+          break;
+        case "auth/user-disabled":
+          showGeneralError(role, "This account has been disabled. Contact your administrator.");
+          break;
+        case "auth/too-many-requests":
+          showGeneralError(role, "Too many failed attempts. Please wait a moment and try again.");
+          break;
+        case "auth/network-request-failed":
+          showGeneralError(role, "Network error. Please check your internet connection.");
+          break;
+        default:
+          showGeneralError(role, "Login failed. Please try again.");
+      }
+    });
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    const role = currentRole;
+    doLogin(role);
+  }
+});
+</script>
+</body>
+</html>

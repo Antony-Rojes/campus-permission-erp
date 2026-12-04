@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Student Dashboard - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; padding:20px 24px; overflow:auto; }
+
+.card { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; margin-bottom:16px; }
+.card:last-child { margin-bottom:0; }
+.card-header { padding:12px 18px; border-bottom:1px solid #f3f4f6; display:flex; align-items:center; gap:8px; }
+.card-header.space { justify-content:space-between; }
+.card-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.card-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#111827; }
+.card-date { font-size:11px; color:#9ca3af; }
+
+.info-body { display:grid; grid-template-columns:1fr 240px; }
+.info-fields { padding:16px 20px; border-right:1px solid #f3f4f6; }
+.info-row { display:flex; align-items:center; padding:8px 0; border-bottom:1px solid #f9fafb; }
+.info-row:last-child { border-bottom:none; }
+.info-label { font-size:12px; color:#6b7280; width:170px; flex-shrink:0; }
+.info-value { font-size:13px; color:#111827; font-weight:500; }
+.info-value.c-orange { color:#22c55e; }
+.info-value.c-red    { color:#ef4444; }
+.info-value.c-green  { color:#10b981; }
+.info-value.c-purple { color:#7c3aed; }
+
+.lc-panel { padding:16px; display:flex; flex-direction:column; gap:12px; }
+.lc-panel-title { display:flex; align-items:center; gap:7px; }
+.lc-panel-title .dot { width:6px; height:6px; border-radius:50%; background:#ef4444; }
+.lc-panel-title span { font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#111827; }
+.lc-chip { display:flex; align-items:center; justify-content:space-between; background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:9px 13px; }
+.lc-chip-label { font-size:12px; color:#6b7280; }
+.lc-chip-value { font-size:14px; font-weight:700; font-family:'Poppins',sans-serif; }
+.lc-bar-track { height:5px; background:#f3f4f6; border-radius:4px; overflow:hidden; }
+.lc-bar-fill { height:100%; border-radius:4px; transition:width 0.6s ease; }
+.lc-note { font-size:11px; color:#9ca3af; }
+
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; min-width:480px; }
+th { background:#f9fafb; text-align:left; padding:9px 14px; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; font-weight:500; border-bottom:1px solid #f3f4f6; white-space:nowrap; }
+td { padding:10px 14px; border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fafafa; }
+.badge { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; display:inline-block; white-space:nowrap; }
+.badge-pending  { background:#fef3c7; color:#92400e; }
+.badge-accepted { background:#d1fae5; color:#065f46; }
+.badge-rejected { background:#fee2e2; color:#991b1b; }
+.empty-row td { text-align:center; padding:28px; color:#9ca3af; font-size:13px; }
+
+.quick-actions { display:flex; border-top:1px solid #f3f4f6; }
+.btn-primary { flex:1; background:#1b3a4b; color:white; border:none; padding:12px; text-align:center; cursor:pointer; font-size:13px; font-weight:600; font-family:'Poppins',sans-serif; text-decoration:none; display:block; transition:opacity 0.2s; }
+.btn-primary:hover { opacity:0.88; }
+.btn-secondary { flex:1; background:#f9fafb; color:#374151; border:none; border-left:1px solid #f3f4f6; padding:12px; text-align:center; cursor:pointer; font-size:13px; font-weight:500; text-decoration:none; display:block; transition:background 0.2s; }
+.btn-secondary:hover { background:#f3f4f6; }
+.loading { color:#9ca3af; font-style:italic; font-size:13px; }
+
+.timeline-body { padding:20px 24px; display:flex; align-items:flex-start; }
+.tl-step { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+.tl-step:not(:last-child)::after { content:''; position:absolute; top:7px; left:calc(50% + 10px); right:calc(-50% + 10px); height:2px; background:#e5e7eb; }
+.tl-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; margin-bottom:10px; border:2px solid white; box-shadow:0 0 0 2px currentColor; }
+.tl-dot.green  { color:#22c55e; background:#22c55e; }
+.tl-dot.amber  { color:#f59e0b; background:#f59e0b; }
+.tl-dot.orange { color:#f97316; background:#f97316; }
+.tl-dot.red    { color:#ef4444; background:#ef4444; }
+.tl-content { text-align:center; padding:0 4px; }
+.tl-time { font-size:10px; font-weight:600; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; line-height:1.3; margin-bottom:4px; }
+.tl-desc { font-size:11px; color:#374151; line-height:1.4; }
+
+@media (max-width:700px) {
+  .info-body { grid-template-columns:1fr; }
+  .info-fields { border-right:none; border-bottom:1px solid #f3f4f6; }
+}
+@media (max-width:560px) {
+  .main { padding:14px 16px; }
+  .timeline-body { flex-direction:column; padding:16px; gap:0; }
+  .tl-step { flex-direction:row; align-items:flex-start; gap:12px; flex:none; width:100%; padding-bottom:16px; }
+  .tl-step:last-child { padding-bottom:0; }
+  .tl-step:not(:last-child)::after { top:auto; left:7px; right:auto; bottom:0; width:2px; height:auto; }
+  .tl-dot { margin-bottom:0; margin-top:2px; flex-shrink:0; }
+  .tl-content { text-align:left; }
+  .quick-actions { flex-direction:column; }
+  .btn-secondary { border-left:none; border-top:1px solid #f3f4f6; }
+  .info-label { width:140px; }
+}
+@media (max-width:400px) { .main { padding:10px 12px; } }
+</style>
+</head>
+<body>
+
+<div class="main">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-dot" style="background:#10b981;"></div>
+      <span class="card-title">Student Information</span>
+    </div>
+    <div class="info-body">
+      <div class="info-fields">
+        <div class="info-row"><span class="info-label">Name</span><span class="info-value" id="studentName">—</span></div>
+        <div class="info-row"><span class="info-label">Roll No</span><span class="info-value" id="studentRoll">—</span></div>
+        <div class="info-row"><span class="info-label">Total Requests</span><span class="info-value c-orange" id="infoTotal">—</span></div>
+        <div class="info-row"><span class="info-label">Late Count</span><span class="info-value c-red" id="infoLateCount">—</span></div>
+        <div class="info-row"><span class="info-label">Approved</span><span class="info-value c-green" id="infoApproved">—</span></div>
+        <div class="info-row"><span class="info-label">Attendance Reduction</span><span class="info-value c-purple" id="infoReduction">—</span></div>
+      </div>
+      <div class="lc-panel">
+        <div class="lc-panel-title"><div class="dot"></div><span>LC Status</span></div>
+        <div class="lc-chip">
+          <span class="lc-chip-label">Current LC count</span>
+          <span class="lc-chip-value" id="lcCountDisplay" style="color:#ef4444;">— / 3</span>
+        </div>
+        <div class="lc-bar-track"><div class="lc-bar-fill" id="lcBarFill" style="width:0%;background:#ef4444;"></div></div>
+        <p class="lc-note" id="lcNote">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header space">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="card-dot" style="background:#22c55e;"></div>
+        <span class="card-title">Today's Late Status</span>
+      </div>
+      <span class="card-date" id="todayDate"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Roll No</th><th>Date</th><th>Arrival</th><th>Reason</th><th>Status</th></tr></thead>
+        <tbody id="todayBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="quick-actions">
+      <a href="late-permission.html" class="btn-primary">Submit Late Request</a>
+      <a href="history.html" class="btn-secondary">View History</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-dot" style="background:#f59e0b;"></div>
+      <span class="card-title">Submission Timeline</span>
+    </div>
+    <div class="timeline-body">
+      <div class="tl-step"><div class="tl-dot green"></div><div class="tl-content"><div class="tl-time">Before 8:45 AM</div><div class="tl-desc">Submit request</div></div></div>
+      <div class="tl-step"><div class="tl-dot amber"></div><div class="tl-content"><div class="tl-time">8:45 – 9:00 AM</div><div class="tl-desc">Mentor reviews</div></div></div>
+      <div class="tl-step"><div class="tl-dot orange"></div><div class="tl-content"><div class="tl-time">Before 9:15 AM</div><div class="tl-desc">Penalty can be removed</div></div></div>
+      <div class="tl-step"><div class="tl-dot red"></div><div class="tl-content"><div class="tl-time">After 9:15 AM</div><div class="tl-desc">Penalty finalised</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/student.js"></script>
+<script>
+(function(){
+  const d = new Date();
+  document.getElementById("todayDate").textContent = d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+})();
+
+function logout(){
+  try { window.parent.logout(); } catch(e) {}
+  auth.signOut().then(()=>{ window.currentUserData=null; window.location.href="login.html"; });
+}
+
+function isNoPenaltyReason(reason) {
+  if (!reason) return false;
+  const r = reason.toLowerCase();
+  return r === "bus late" || r === "faculty permission lc";
+}
+
+async function loadStudentHistory(email){
+  try{
+    const snap = await db.collection("late_requests").where("email","==",email).get();
+    const docs = snap.docs.map(d=>({id:d.id,...d.data()}));
+    docs.sort((a,b)=>{
+      const ta=a.timestamp?(a.timestamp.toDate?a.timestamp.toDate():new Date(a.timestamp)):new Date(0);
+      const tb=b.timestamp?(b.timestamp.toDate?b.timestamp.toDate():new Date(b.timestamp)):new Date(0);
+      return tb-ta;
+    });
+    return docs;
+  }catch(e){console.error(e);return[];}
+}
+
+function renderTodayTable(history, userData){
+  const now   = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const reqs  = history.filter(r => r.date && r.date.toString().substring(0,10) === today);
+  const tbody = document.getElementById("todayBody");
+  if (!reqs.length) { tbody.innerHTML='<tr class="empty-row"><td colspan="6">No late request submitted today</td></tr>'; return; }
+  tbody.innerHTML = reqs.map(r => {
+    let bc="badge-pending", lb="Pending";
+    if (r.status==="approved" || r.penalty_removed===true) { bc="badge-accepted"; lb="Accepted"; }
+    else if (r.status==="rejected") { bc="badge-rejected"; lb="Rejected"; }
+    return `<tr>
+      <td>${userData.name}</td>
+      <td>${userData.roll_no||"—"}</td>
+      <td>${r.date||"—"}</td>
+      <td>${r.arrival_time||"—"}</td>
+      <td>${r.reason||"—"}${r.period ? ` <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 6px;border-radius:8px;font-size:11px;font-weight:600;margin-left:3px;">P${r.period}</span>` : ""}</td>
+      <td><span class="badge ${bc}">${lb}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function updateLCSidebar(lc){
+  const bar=document.getElementById("lcBarFill"), note=document.getElementById("lcNote"), disp=document.getElementById("lcCountDisplay");
+  disp.textContent = `${lc} / 3`;
+  if (lc===0)      { bar.style.width="0%";   bar.style.background="#10b981"; disp.style.color="#10b981"; note.textContent="No late entries yet — you're all good."; }
+  else if (lc<3)   { bar.style.width=`${Math.round((lc/3)*100)}%`; bar.style.background="#f59e0b"; disp.style.color="#f59e0b"; note.textContent=`${3-lc} more before LC list.`; }
+  else if (lc===3) { bar.style.width="100%"; bar.style.background="#f97316"; disp.style.color="#f97316"; note.textContent="Warning — you have reached the limit."; }
+  else             { bar.style.width="100%"; bar.style.background="#ef4444"; disp.style.color="#ef4444"; note.textContent=`Exceeded by ${lc-3} — added to LC list.`; }
+}
+
+async function onAuthReady(user, userData){
+  window.currentUserData = userData;
+  document.getElementById("userName")     && (document.getElementById("userName").textContent     = userData.roll_no || userData.name);
+  document.getElementById("userInitials") && (document.getElementById("userInitials").textContent = userData.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase());
+
+  const history      = await loadStudentHistory(user.email);
+  const oldestFirst  = [...history].reverse();
+  let rc = 0;
+
+  const rowData = oldestFirst.map(r => {
+    const noPenalty = isNoPenaltyReason(r.reason);
+    const ps = noPenalty
+      ? (r.status === "rejected" ? "applied" : "none")
+      : (r.penalty_removed === true ? "none" : "applied");
+    const al = ps === "applied";
+    if (al) rc++;
+    return { count: rc, addsLC: al };
+  });
+
+  const lc  = rowData.length ? rowData[rowData.length-1].count : 0;
+  const rs  = rowData.filter(x => x.count > 3 && x.addsLC).length;
+  const rv  = (rs * 0.25).toFixed(2) + "%";
+  const ac  = history.filter(r => r.status === "approved").length;
+
+  document.getElementById("studentName").innerText    = userData.name;
+  document.getElementById("studentRoll").innerText    = userData.roll_no || "—";
+  document.getElementById("infoTotal").innerText      = history.length;
+  document.getElementById("infoLateCount").innerText  = lc;
+  document.getElementById("infoApproved").innerText   = ac;
+  document.getElementById("infoReduction").innerText  = rv;
+  updateLCSidebar(lc);
+  renderTodayTable(history, userData);
+}
+
+requireAuth("student");
+</script>
+</body>
+</html>

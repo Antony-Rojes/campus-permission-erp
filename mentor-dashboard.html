@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Mentor Dashboard - Late Comer ERP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'DM Sans',sans-serif; background:#f3f4f6; display:flex; flex-direction:column; }
+
+.main { flex:1; padding:20px 24px; overflow:auto; }
+
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.stat-card { background:white; border:1px solid #e5e7eb; padding:14px 16px; border-radius:12px; }
+.stat-card .lbl { font-size:10px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:7px; }
+.stat-card .num { font-family:'Poppins',sans-serif; font-size:24px; font-weight:600; line-height:1; }
+
+.tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.tab-btn { padding:7px 16px; border:1.5px solid #e5e7eb; border-radius:20px; background:white; cursor:pointer; font-size:12.5px; font-family:'DM Sans',sans-serif; font-weight:500; color:#6b7280; transition:all 0.18s; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.tab-btn svg { width:13px; height:13px; opacity:0.6; flex-shrink:0; }
+.tab-btn:hover { border-color:#374151; color:#374151; }
+.tab-btn.active { background:#1b3a4b; color:white; border-color:#1b3a4b; }
+.tab-btn.active svg { opacity:1; }
+
+.card { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.card-header { padding:12px 18px; border-bottom:1px solid #f3f4f6; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.card-header-left { display:flex; align-items:center; gap:8px; }
+.card-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.card-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#111827; }
+.card-sub { font-size:11px; color:#9ca3af; margin-left:4px; }
+.refresh-btn { display:flex; align-items:center; gap:5px; background:#f9fafb; border:1px solid #e5e7eb; padding:5px 12px; border-radius:7px; cursor:pointer; font-size:12px; color:#6b7280; font-family:'DM Sans',sans-serif; transition:all 0.18s; }
+.refresh-btn:hover { background:#f3f4f6; color:#374151; }
+.refresh-btn svg { width:13px; height:13px; }
+
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; min-width:580px; }
+th { background:#f9fafb; text-align:left; padding:9px 13px; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; font-weight:500; border-bottom:1px solid #f3f4f6; white-space:nowrap; }
+td { padding:10px 13px; border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151; vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fafafa; }
+
+.badge { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; display:inline-block; white-space:nowrap; }
+.badge-pending  { background:#fef3c7; color:#92400e; }
+.badge-accepted { background:#d1fae5; color:#065f46; }
+.badge-rejected { background:#fef2f2; color:#c0392b; opacity:0.85; }
+.badge-faculty  { background:#dbeafe; color:#1d4ed8; }
+.lc-badge { background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-left:6px; }
+.period-chip { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-left:5px; }
+
+.btn-approve { background:#d1fae5; color:#065f46; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; margin-right:4px; transition:background 0.15s; white-space:nowrap; }
+.btn-reject   { background:#fee2e2; color:#991b1b; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; margin-right:4px; transition:background 0.15s; white-space:nowrap; }
+.btn-penalty  { background:#fef3c7; color:#92400e; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; transition:background 0.15s; white-space:nowrap; }
+.btn-approve:hover { background:#a7f3d0; }
+.btn-reject:hover  { background:#fecaca; }
+.btn-penalty:hover { background:#fde68a; }
+
+.btn-view { background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.15s; white-space:nowrap; }
+.btn-view:hover { background:#f1f5f9; border-color:#cbd5e1; color:#1e293b; }
+
+#pendingBody { width:100%; }
+.empty-msg   { text-align:center; padding:36px; color:#9ca3af; font-size:13px; display:block; width:100%; }
+.loading-msg { text-align:center; padding:36px; color:#9ca3af; font-style:italic; font-size:13px; display:block; width:100%; }
+
+#toast { position:fixed; bottom:24px; right:24px; color:white; padding:11px 18px; border-radius:8px; font-size:13px; display:none; z-index:999; box-shadow:0 4px 20px rgba(0,0,0,0.18); max-width:calc(100vw - 48px); }
+
+.modal-overlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.open { display:flex; }
+.modal { background:white; border-radius:14px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.25); animation:modalIn 0.18s ease; }
+@keyframes modalIn { from{opacity:0;transform:translateY(10px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);} }
+.modal-header { background:#1b3a4b; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.modal-header-left { display:flex; align-items:center; gap:9px; }
+.modal-header-left svg { width:15px; height:15px; stroke:#4ade80; flex-shrink:0; }
+.modal-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:white; }
+.modal-close { width:28px; height:28px; border-radius:7px; background:rgba(255,255,255,0.1); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.modal-close:hover { background:rgba(255,255,255,0.2); }
+.modal-close svg { width:13px; height:13px; stroke:white; }
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #f3f4f6; }
+.mg-cell { padding:11px 16px; display:flex; flex-direction:column; gap:3px; border-right:1px solid #f3f4f6; border-bottom:1px solid #f3f4f6; }
+.mg-cell:nth-child(2n) { border-right:none; }
+.mg-cell:nth-last-child(-n+2) { border-bottom:none; }
+.mg-lbl { font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; }
+.mg-val { font-size:13px; color:#111827; font-weight:500; }
+.modal-desc-section { padding:14px 18px; }
+.modal-desc-lbl { font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; margin-bottom:8px; }
+.modal-desc-text { font-size:13px; color:#374151; line-height:1.75; background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; min-height:60px; }
+
+.req-cards { display:none; flex-direction:column; gap:10px; padding:12px; }
+.rc { background:white; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.rc table { width:100%; border-collapse:collapse; min-width:0; }
+.rc table th { background:#f9fafb; text-align:left; padding:7px 12px; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.4px; font-weight:600; border-bottom:1px solid #f3f4f6; white-space:nowrap; width:36%; }
+.rc table td { padding:7px 12px; font-size:13px; color:#374151; border-bottom:1px solid #f3f4f6; font-weight:500; }
+.rc table tr:last-child th, .rc table tr:last-child td { border-bottom:none; }
+.rc-actions { display:flex; gap:8px; padding:10px 12px; border-top:1px solid #f3f4f6; background:#fafafa; }
+.rc-actions .btn-approve,
+.rc-actions .btn-reject,
+.rc-actions .btn-penalty { flex:1; margin-right:0; padding:9px 10px; border-radius:8px; font-size:12px; text-align:center; }
+
+@media (max-width:640px) {
+  .stats { grid-template-columns:repeat(2,1fr); gap:10px; }
+  .stat-card .num { font-size:20px; }
+  .stat-card { padding:12px 14px; }
+}
+@media (max-width:600px) {
+  .table-wrap table { display:none; }
+  .req-cards { display:flex; }
+}
+@media (max-width:560px) {
+  .main { padding:14px 16px; }
+  .tab-btn { padding:6px 12px; font-size:12px; }
+  .modal-grid { grid-template-columns:1fr; }
+  .mg-cell { border-right:none; }
+  .mg-cell:nth-last-child(-n+2) { border-bottom:1px solid #f3f4f6; }
+  .mg-cell:last-child { border-bottom:none; }
+}
+@media (max-width:400px) {
+  .main { padding:10px 12px; }
+  .tab-btn span { display:none; }
+  .tab-btn { padding:8px 10px; }
+  .tab-btn svg { width:15px; height:15px; opacity:1; }
+}
+</style>
+</head>
+<body>
+
+<div class="main">
+  <div class="stats">
+    <div class="stat-card"><div class="lbl">Total Requests</div><div class="num" id="statTotal" style="color:#22c55e;">-</div></div>
+    <div class="stat-card"><div class="lbl">Pending</div><div class="num" id="statPending" style="color:#f59e0b;">-</div></div>
+    <div class="stat-card"><div class="lbl">Approved</div><div class="num" id="statApproved" style="color:#10b981;">-</div></div>
+    <div class="stat-card"><div class="lbl">Rejected</div><div class="num" id="statRejected" style="color:#ef4444;">-</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pending',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>Pending Requests</span>
+    </button>
+  </div>
+
+  <div id="tab-pending" class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-dot" style="background:#f59e0b;"></div>
+        <span class="card-title">Pending Late Requests</span>
+        <span class="card-title" id="classLabel"></span>
+      </div>
+      <button class="refresh-btn" onclick="loadDashboard()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+    <div class="table-wrap"><div id="pendingBody"><div class="loading-msg">Loading...</div></div></div>
+    <div class="req-cards" id="pendingCards"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<div class="modal-overlay" id="descModal" onclick="if(event.target===this)closeDescModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        <span class="modal-title">Request Details</span>
+      </div>
+      <button class="modal-close" onclick="closeDescModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-grid" id="modalGrid"></div>
+    <div class="modal-desc-section">
+      <div class="modal-desc-lbl">Description</div>
+      <div class="modal-desc-text" id="modalDescText">—</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/mentor.js"></script>
+<script>
+let _pendingReqs = [];
+let _mentorClass = "";
+let _classStudentEmails = new Set();
+
+function openDescModal(idx) {
+  const r = _pendingReqs[idx];
+  const isFaculty = r.reason === "Faculty Permission LC";
+  document.getElementById("modalGrid").innerHTML = `
+    <div class="mg-cell"><span class="mg-lbl">Student</span><span class="mg-val">${r.name||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Roll No</span><span class="mg-val">${r.roll_no||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Date</span><span class="mg-val">${r.date||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Arrival</span><span class="mg-val">${r.arrival_time||"—"}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Reason</span><span class="mg-val">${r.reason||"—"}${isFaculty && r.period ? `<span class="period-chip">P${r.period}</span>` : ""}</span></div>
+    <div class="mg-cell"><span class="mg-lbl">Status</span><span class="mg-val">${statusBadge(r.status)}</span></div>
+  `;
+  document.getElementById("modalDescText").textContent = r.description || "No description provided.";
+  document.getElementById("descModal").classList.add("open");
+}
+function closeDescModal() { document.getElementById("descModal").classList.remove("open"); }
+
+function logout() {
+  try { window.parent.logout(); } catch(e) {}
+  auth.signOut().then(() => { window.currentUserData = null; window.location.href = "login.html"; });
+}
+function showToast(msg, color) {
+  const t = document.getElementById("toast");
+  t.innerText = msg; t.style.background = color || "#1b3a4b";
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3000);
+}
+function switchTab(tab, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+async function loadDashboard() {
+  const allPending = await loadPendingRequests();
+  const classPending = _mentorClass
+    ? allPending.filter(r => _classStudentEmails.has(r.email))
+    : allPending;
+
+  const allSnap = await db.collection("late_requests").get();
+  const allReqs = allSnap.docs.map(d => d.data());
+  const classReqs = _mentorClass
+    ? allReqs.filter(r => _classStudentEmails.has(r.email))
+    : allReqs;
+
+  document.getElementById("statTotal").innerText    = classReqs.length;
+  document.getElementById("statPending").innerText  = classPending.length;
+  document.getElementById("statApproved").innerText = classReqs.filter(r => r.status==="approved" && !r.mentor_pending).length;
+  document.getElementById("statRejected").innerText = classReqs.filter(r => r.status==="rejected").length;
+
+  renderPendingTable(classPending);
+}
+
+function renderPendingTable(requests) {
+  _pendingReqs = requests;
+  const body  = document.getElementById("pendingBody");
+  const cards = document.getElementById("pendingCards");
+  if (!requests.length) {
+    body.innerHTML  = '<div class="empty-msg">No pending requests</div>';
+    cards.innerHTML = '';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Student</th><th>Roll No</th><th>Date</th><th>Arrival</th><th>Reason</th><th>Description</th><th>Actions</th>
+  </tr></thead><tbody>`;
+  requests.forEach((r, idx) => {
+    const isBus = r.reason === "Bus Late";
+    const isFaculty = r.reason === "Faculty Permission LC";
+    const periodChip = isFaculty && r.period ? `<span class="period-chip">P${r.period}</span>` : "";
+    let actions = "";
+    if (isBus || isFaculty) {
+      actions = `<button class="btn-approve" onclick="handleApprove('${r.id}','${r.email}',${isFaculty})">Approve</button>
+                 <button class="btn-reject"  onclick="handleReject('${r.id}','${r.email}',${isFaculty})">Reject</button>`;
+    } else {
+      actions = `<button class="btn-reject"  onclick="handleReject('${r.id}','${r.email}',false)">Mark Late</button>
+                 <button class="btn-penalty" onclick="handleRemovePenalty('${r.id}','${r.email}')">Remove Penalty</button>`;
+    }
+    html += `<tr>
+      <td><span style="font-weight:600;">${r.name||"-"}</span></td>
+      <td>${r.roll_no||"-"}</td><td>${r.date||"-"}</td><td>${r.arrival_time||"-"}</td>
+      <td>${r.reason||"-"}${periodChip}</td>
+      <td><button class="btn-view" onclick="openDescModal(${idx})">View</button></td>
+      <td style="white-space:nowrap;">${actions}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  body.innerHTML = html;
+
+  cards.innerHTML = requests.map((r, idx) => {
+    const isBus = r.reason === "Bus Late";
+    const isFaculty = r.reason === "Faculty Permission LC";
+    const periodChip = isFaculty && r.period ? `<span class="period-chip">P${r.period}</span>` : "";
+    let actionBtns = "";
+    if (isBus || isFaculty) {
+      actionBtns = `<button class="btn-approve" onclick="handleApprove('${r.id}','${r.email}',${isFaculty})">Approve</button>
+                    <button class="btn-reject"  onclick="handleReject('${r.id}','${r.email}',${isFaculty})">Reject</button>`;
+    } else {
+      actionBtns = `<button class="btn-reject"  onclick="handleReject('${r.id}','${r.email}',false)">Mark Late</button>
+                    <button class="btn-penalty" onclick="handleRemovePenalty('${r.id}','${r.email}')">Remove Penalty</button>`;
+    }
+    return `<div class="rc"><table>
+      <tr><th>Student</th><td><span style="font-weight:600;">${r.name||"—"}</span></td></tr>
+      <tr><th>Roll No</th><td>${r.roll_no||"—"}</td></tr>
+      <tr><th>Date</th><td>${r.date||"—"}</td></tr>
+      <tr><th>Arrival</th><td>${r.arrival_time||"—"}</td></tr>
+      <tr><th>Reason</th><td>${r.reason||"—"}${periodChip}</td></tr>
+      <tr><th>Description</th><td><button class="btn-view" onclick="openDescModal(${idx})">View</button></td></tr>
+    </table>
+    <div class="rc-actions">${actionBtns}</div>
+    </div>`;
+  }).join("");
+}
+
+async function handleApprove(docId, email, isFacultyLC) {
+  const ok = await approveRequest(docId, email, isFacultyLC);
+  if (ok) { showToast("Request approved ✓", "#10b981"); loadDashboard(); }
+  else showToast("Error approving", "#ef4444");
+}
+async function handleReject(docId, email, isFacultyLC) {
+  const ok = await rejectRequest(docId, email, isFacultyLC);
+  if (ok) { showToast("Request rejected. Late count updated.", "#ef4444"); loadDashboard(); }
+  else showToast("Error rejecting", "#ef4444");
+}
+async function handleRemovePenalty(docId, email) {
+  const result = await removePenalty(docId, email);
+  if (result.success) { showToast("Penalty removed", "#f59e0b"); loadDashboard(); }
+  else showToast(result.message, "#ef4444");
+}
+
+async function onAuthReady(user, userData) {
+  window.currentUserData = userData;
+  _mentorClass = userData.class || "";
+
+  if (_mentorClass) {
+    document.getElementById("classLabel").textContent = _mentorClass;
+  }
+
+  if (_mentorClass) {
+    const snap = await db.collection("users").where("role","==","student").where("class","==",_mentorClass).get();
+    snap.docs.forEach(d => _classStudentEmails.add(d.data().email));
+  }
+
+  loadDashboard();
+}
+
+requireAuth("mentor");
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Late Comer ERP</title>
+  <link rel="icon" type="image/png" href="kpr-logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { height:100%; }
+    body {
+      font-family:'DM Sans',sans-serif;
+      background: linear-gradient(135deg, #1b3a4b 0%, #0f2533 100%);
+      display:flex; align-items:center; justify-content:center;
+      min-height:100vh;
+    }
+    .splash {
+      background:white;
+      border-radius:20px;
+      padding:40px 48px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:16px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.25);
+      min-width:280px;
+    }
+    .logo-wrap {
+      width:72px; height:72px;
+      border-radius:16px;
+      overflow:hidden;
+      background:#f3f4f6;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 16px rgba(0,0,0,0.1);
+    }
+    .logo-wrap img { width:100%; height:100%; object-fit:cover; }
+    h1 {
+      font-family:'Poppins',sans-serif;
+      font-size:18px; font-weight:700;
+      color:#111827; text-align:center;
+    }
+    .status {
+      font-size:13px; color:#9ca3af;
+      display:flex; align-items:center; gap:8px;
+    }
+    .dot {
+      width:7px; height:7px; border-radius:50%;
+      background:#22c55e;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.4; transform:scale(0.7); }
+    }
+  </style>
+</head>
+<body>
+  <div class="splash">
+    <div class="logo-wrap">
+      <img src="kpr-logo.png" alt="KPR Logo">
+    </div>
+    <h1>Late Comer ERP</h1>
+    <div class="status">
+      <div class="dot"></div>
+      <span>Loading...</span>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script>
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (user) {
+        firebase.firestore
+          ? null
+          : null;
+        window.location.replace("erp-shell.html");
+      } else {
+        window.location.replace("login.html");
+      }
+    });
+
+    setTimeout(function() {
+      window.location.replace("login.html");
+    }, 4000);
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</body>
+</html>
